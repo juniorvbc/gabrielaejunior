@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel dos noivos · Gabriela e Junior</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F5F1E8">
+  <link rel="icon" href="/assets/monogram.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Outfit:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <script src="/js/admin.js" defer></script>
+</head>
+<body class="adm">
+  <!-- Entrar -->
+  <main class="adm-login" id="entrar" hidden>
+    <form class="gj-card gj-card--center adm-login__card" id="form-login" novalidate>
+      <img class="sheet-mono" src="/assets/monogram.svg" alt="" aria-hidden="true">
+      <h1 class="gj-h3">Painel dos noivos</h1>
+      <p class="gj-small">Acesso restrito a Gabriela e Junior.</p>
+      <div class="gj-field" style="width: 100%; text-align: left">
+        <label class="gj-label" for="adm-senha">Senha</label>
+        <input class="gj-input" id="adm-senha" name="senha" type="password" autocomplete="current-password" aria-describedby="adm-senha-erro" required>
+        <span class="gj-error" id="adm-senha-erro" role="alert" data-login-msg></span>
+      </div>
+      <button class="gj-btn gj-btn--primary gj-btn--block" type="submit">Entrar</button>
+    </form>
+  </main>
+
+  <!-- Painel -->
+  <div id="painel" hidden>
+    <header class="adm-head">
+      <div class="adm-head__bar">
+        <div class="adm-head__brand">
+          <img src="/assets/monogram.svg" alt="" aria-hidden="true">
+          <span>Painel dos noivos</span>
+        </div>
+        <div class="gj-cluster" style="--gj-cluster-gap: 20px">
+          <span class="gj-overline" data-days></span>
+          <button class="gj-link-btn" type="button" data-logout>Sair</button>
+        </div>
+      </div>
+      <div class="adm-head__tabs gj-tabs" role="tablist" aria-label="Seções">
+        <button class="gj-tab" type="button" role="tab" id="tab-conv" aria-controls="aba-conv" aria-selected="true">Convidados</button>
+        <button class="gj-tab" type="button" role="tab" id="tab-pres" aria-controls="aba-pres" aria-selected="false" tabindex="-1">Presentes</button>
+      </div>
+    </header>
+
+    <main class="adm-main">
+      <section id="aba-conv" role="tabpanel" aria-labelledby="tab-conv" class="adm-tab">
+        <div class="adm-stats">
+          <div class="gj-stat gj-stat--dark"><span class="gj-stat__label">Confirmados</span><span class="gj-stat__value" data-st="conf">0</span><span class="gj-stat__note">de <span data-st="total">0</span> pessoas convidadas</span></div>
+          <div class="gj-stat"><span class="gj-stat__label">Aguardando</span><span class="gj-stat__value" data-st="pend">0</span><span class="gj-stat__note">pessoas sem resposta</span></div>
+          <div class="gj-stat"><span class="gj-stat__label">Não vão</span><span class="gj-stat__value" data-st="rec">0</span><span class="gj-stat__note">pessoas</span></div>
+          <div class="gj-stat"><span class="gj-stat__label">Restrições</span><span class="gj-stat__value" data-st="restr">0</span><span class="gj-stat__note">convites com restrição alimentar</span></div>
+        </div>
+
+        <div class="adm-progress">
+          <div class="adm-progress__label"><span>Respostas recebidas</span><span data-st="pct">0%</span></div>
+          <div class="gj-progress" role="progressbar" aria-label="Respostas recebidas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-st="bar"></span></div>
+        </div>
+
+        <div class="adm-tools">
+          <div class="gj-cluster">
+            <label class="gj-sr-only" for="adm-busca">Buscar convite</label>
+            <input class="gj-input adm-search" id="adm-busca" type="search" placeholder="Buscar por nome">
+            <button class="gj-chip" type="button" data-filter="todos" aria-pressed="true">Todos</button>
+            <button class="gj-chip" type="button" data-filter="conf" aria-pressed="false">Confirmados</button>
+            <button class="gj-chip" type="button" data-filter="pend" aria-pressed="false">Pendentes</button>
+            <button class="gj-chip" type="button" data-filter="rec" aria-pressed="false">Não vão</button>
+          </div>
+          <div class="gj-cluster">
+            <label class="gj-btn gj-btn--secondary gj-btn--sm adm-file">Importar CSV<input type="file" accept=".csv,text/csv" data-import></label>
+            <a class="gj-btn gj-btn--secondary gj-btn--sm" href="/api/admin/convites.csv" download>Exportar CSV</a>
+            <button class="gj-btn gj-btn--primary gj-btn--sm" type="button" data-new><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>Novo convite</button>
+          </div>
+        </div>
+        <p class="gj-notice gj-notice--error" role="alert" data-conv-erro hidden></p>
+
+        <div class="gj-table-wrap">
+          <table class="gj-table">
+            <thead><tr><th scope="col">Convite</th><th scope="col">Lado</th><th scope="col">WhatsApp</th><th scope="col">Pessoas</th><th scope="col">Status</th><th scope="col">Restrição</th><th scope="col" class="adm-right">Ações</th></tr></thead>
+            <tbody data-rows></tbody>
+          </table>
+          <p class="adm-empty" data-empty hidden>Nenhum convite encontrado.</p>
+        </div>
+      </section>
+
+      <section id="aba-pres" role="tabpanel" aria-labelledby="tab-pres" class="adm-tab" hidden>
+        <div class="adm-stats adm-stats--2">
+          <div class="gj-stat gj-stat--dark"><span class="gj-stat__label">Arrecadado</span><span class="gj-stat__value" data-gs="total">R$ 0</span><span class="gj-stat__note"><span data-gs="count">0</span> presentes</span></div>
+          <div class="gj-stat"><span class="gj-stat__label">A conferir no extrato</span><span class="gj-stat__value" data-gs="pend">0</span><span class="gj-stat__note">avisos “já fiz o Pix” sem conferência</span></div>
+        </div>
+        <div class="gj-table-wrap">
+          <table class="gj-table">
+            <thead><tr><th scope="col">Data</th><th scope="col">De</th><th scope="col">Presente</th><th scope="col">Valor</th><th scope="col">Recado</th><th scope="col" class="adm-right">Extrato</th></tr></thead>
+            <tbody data-gift-rows></tbody>
+          </table>
+          <p class="adm-empty" data-gift-empty hidden>Nenhum presente avisado ainda.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Painel lateral: detalhes / novo / editar -->
+  <dialog class="gj-drawer adm-drawer" id="gaveta" aria-labelledby="gaveta-titulo">
+    <div class="adm-drawer__head">
+      <h2 class="gj-h3" id="gaveta-titulo"></h2>
+      <button class="gj-icon-btn" type="button" aria-label="Fechar" data-close><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
+    </div>
+
+    <div class="adm-detail" data-view="detail">
+      <div class="gj-small"><span data-d="meta"></span><br>Respondido em <span data-d="answered"></span></div>
+      <div>
+        <span class="gj-overline">Pessoas no convite</span>
+        <div data-d="people"></div>
+      </div>
+      <div class="gj-stack" style="--gj-stack-gap: 6px"><span class="gj-overline">Restrição</span><span data-d="restr"></span></div>
+      <div class="gj-stack" style="--gj-stack-gap: 6px"><span class="gj-overline">Recado</span><span data-d="note" style="font-style: italic"></span></div>
+      <div class="gj-cluster">
+        <button class="gj-btn gj-btn--secondary gj-btn--sm" type="button" data-edit>Editar</button>
+        <button class="gj-btn gj-btn--secondary gj-btn--sm" type="button" data-copy>Copiar link do convite</button>
+      </div>
+    </div>
+
+    <form class="adm-form" data-view="form" novalidate>
+      <div class="gj-field">
+        <label class="gj-label" for="n-nome">Nome do convite</label>
+        <input class="gj-input" id="n-nome" name="nome" type="text" placeholder="Ex.: Família Souza">
+      </div>
+      <div class="gj-field">
+        <label class="gj-label" for="n-pessoas">Pessoas (uma por linha)</label>
+        <textarea class="gj-textarea" id="n-pessoas" name="pessoas" rows="4" aria-describedby="n-pessoas-dica"></textarea>
+        <span class="gj-hint" id="n-pessoas-dica">Use o nome completo: é por ele que o convidado encontra o convite.</span>
+      </div>
+      <div class="adm-form__row">
+        <div class="gj-field">
+          <label class="gj-label" for="n-tel">WhatsApp</label>
+          <input class="gj-input" id="n-tel" name="telefone" type="tel" placeholder="(71) 99999-9999">
+        </div>
+        <div class="gj-field">
+          <label class="gj-label" for="n-lado">Lado</label>
+          <select class="gj-select" id="n-lado" name="lado"><option>Noiva</option><option>Noivo</option><option>Amigos</option><option>Trabalho</option></select>
+        </div>
+      </div>
+      <p class="gj-error" role="alert" data-form-erro></p>
+      <button class="gj-btn gj-btn--primary gj-btn--block" type="submit">Salvar convite</button>
+      <button class="gj-link-btn adm-danger" type="button" data-delete hidden>Apagar convite</button>
+      <span class="gj-small" data-csv-hint>Também dá para importar uma planilha (CSV) com todos os convites de uma vez: colunas convite; lado; whatsapp; pessoas (separadas por |).</span>
+    </form>
+  </dialog>
+</body>
+</html>

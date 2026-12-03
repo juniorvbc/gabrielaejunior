@@ -1,0 +1,8 @@
+/*
+ * Gabriela e Junior — design system (v0.2)
+ * Ponto de entrada único. Em produção, prefira concatenar os três arquivos
+ * (ou deixar o bundler resolver os @import) para evitar requisições em cascata.
+ */
+@import url("tokens.css");
+@import url("css/base.css");
+@import url("css/components.css");

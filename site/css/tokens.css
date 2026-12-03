@@ -1,0 +1,124 @@
+/*
+ * Gabriela e Junior — design tokens (v0.1)
+ * Fonte da verdade visual: design-system/README.md
+ *
+ * Fontes (carregar no <head>, não via @import):
+ * <link rel="preconnect" href="https://fonts.googleapis.com">
+ * <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ * <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Outfit:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+ */
+
+:root {
+  /* ── Base ─────────────────────────────── */
+  --gj-paper: #F5F1E8;          /* fundo da página */
+  --gj-paper-light: #FBF9F4;    /* cartões, campos */
+  --gj-line: #E3DFD3;           /* bordas, divisores */
+  --gj-ink: #3B3F2C;            /* texto corrido — 9,6:1 */
+
+  /* ── Verde (marca) ────────────────────── */
+  --gj-olive-900: #363F10;      /* títulos, botão primário, fundos escuros — 9,9:1 */
+  --gj-olive-700: #5C673C;      /* links, rótulos, hover — 5,4:1 */
+  --gj-olive-500: #6D794A;      /* cor original da marca: monograma/ilustração/texto ≥ 24px — 4,15:1 */
+  --gj-sage-300: #BFC7A3;       /* fios, selos, fundos leves — NUNCA texto */
+
+  /* ── Acentos (uso raro) ───────────────── */
+  --gj-wine: #8D414E;           /* data, destaque pontual, anel de foco — 6,2:1 */
+  --gj-rose: #9D7575;           /* só decoração — 3,6:1 */
+  --gj-rose-text: #7F6262;      /* quando o rosa precisa virar texto — 4,9:1 */
+
+  /* ── Estados ──────────────────────────── */
+  --gj-success: #4F6B3A;        /* 5,3:1 */
+  --gj-success-bg: #E3E8D4;
+  --gj-error: #9B2C2C;          /* 6,7:1 — não reutilizar o vinho como erro */
+  --gj-disabled-bg: #E3DFD3;
+  --gj-disabled-text: #6B6B5E;
+
+  /* ── Envelope (confirmação) ───────────── */
+  --gj-env-back: #E7E0CF;
+  --gj-env-front: #F1EBDD;
+  --gj-env-side: #ECE5D5;
+  --gj-env-flap: #E9E2D2;
+  --gj-env-seal-ring: #4A5520;
+
+  /* ── Trajes (cores de roupa, não de interface) ── */
+  --gj-dress-1: #23321B;        /* musgo profundo */
+  --gj-dress-2: #2B4633;        /* verde floresta */
+  --gj-dress-3: #354A29;        /* verde musgo */
+  --gj-dress-4: #4E623D;        /* verde oliva */
+  --gj-dress-5: #688164;        /* musgo suave */
+  --gj-suit: #C9CAC5;           /* terno cinza claro */
+
+  /* ── Papéis semânticos ────────────────── */
+  --gj-bg: var(--gj-paper);
+  --gj-surface: var(--gj-paper-light);
+  --gj-text: var(--gj-ink);
+  --gj-heading: var(--gj-olive-900);
+  --gj-link: var(--gj-olive-700);
+  --gj-link-hover: var(--gj-olive-900);
+  --gj-action-bg: var(--gj-olive-900);
+  --gj-action-bg-hover: var(--gj-olive-700);
+  --gj-action-text: var(--gj-paper);
+  --gj-focus: var(--gj-wine);
+
+  /* ── Tipografia ───────────────────────── */
+  --gj-font-display: "Cinzel", "Trajan Pro", Georgia, serif;   /* substitui Trajan Pro */
+  --gj-font-body: "Outfit", "Qanelas", system-ui, sans-serif;   /* substitui Qanelas Light */
+  --gj-font-script: "Pinyon Script", "Adoretta", cursive;        /* substitui Adoretta */
+
+  /* escala fluida: mobile → desktop (360px → 1280px) */
+  --gj-text-display: clamp(2.75rem, 1.6rem + 5vw, 4.5rem);   /* 44 → 72 */
+  --gj-text-h1: clamp(2rem, 1.4rem + 2.6vw, 3rem);           /* 32 → 48 */
+  --gj-text-h2: clamp(1.625rem, 1.4rem + 1vw, 2rem);         /* 26 → 32 */
+  --gj-text-h3: clamp(1.25rem, 1.2rem + 0.25vw, 1.375rem);   /* 20 → 22 */
+  --gj-text-script: clamp(2.25rem, 1.8rem + 2vw, 3rem);      /* 36 → 48, mínimo absoluto 28px */
+  --gj-text-body-lg: 1.25rem;   /* 20 */
+  --gj-text-body: 1.0625rem;    /* 17 */
+  --gj-text-small: 0.875rem;    /* 14 */
+  --gj-text-overline: 0.75rem;  /* 12 */
+
+  --gj-tracking-display: 0.04em;
+  --gj-tracking-heading: 0.06em;
+  --gj-tracking-overline: 0.32em;
+  --gj-tracking-button: 0.24em;
+
+  --gj-leading-tight: 1.1;
+  --gj-leading-body: 1.65;
+
+  /* ── Espaço (base 4) ──────────────────── */
+  --gj-space-1: 4px;
+  --gj-space-2: 8px;
+  --gj-space-3: 12px;
+  --gj-space-4: 16px;
+  --gj-space-5: 24px;
+  --gj-space-6: 32px;
+  --gj-space-7: 48px;
+  --gj-space-8: 64px;
+  --gj-space-9: 96px;
+  --gj-space-10: 128px;
+  --gj-gutter: 16px;            /* margem lateral mínima no celular */
+  --gj-content-max: 1120px;
+  --gj-prose-max: 640px;
+
+  /* ── Forma ────────────────────────────── */
+  --gj-radius-field: 4px;
+  --gj-radius-pill: 999px;
+  --gj-radius-arch: 999px 999px 0 0;                         /* arco / meia-lua */
+  --gj-radius-oval: 50%;
+  --gj-radius-pebble: 58% 42% 46% 54% / 52% 48% 52% 48%;    /* seixo */
+
+  /* ── Componentes ──────────────────────── */
+  --gj-button-height: 52px;
+  --gj-field-height: 48px;
+  --gj-touch-min: 44px;
+  --gj-border: 1px solid var(--gj-line);
+
+  /* sem sombras: a identidade é papel, não material */
+  --gj-shadow: none;
+
+  --gj-ease: cubic-bezier(.2, .7, .2, 1);
+  --gj-duration: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --gj-duration: 0ms; }
+}

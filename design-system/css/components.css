@@ -1,0 +1,447 @@
+/*
+ * Gabriela e Junior — componentes (v0.2)
+ * Requer tokens.css e base.css. Todas as classes usam o prefixo gj-.
+ * Documentação viva: design-system/index.html
+ */
+
+/* ══ Botões ═════════════════════════════════════════════════════ */
+.gj-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gj-space-2);
+  min-height: var(--gj-button-height);
+  padding: 0 28px;
+  border: 1px solid transparent;
+  border-radius: var(--gj-radius-pill);
+  font-family: var(--gj-font-body);
+  font-weight: 400;
+  font-size: 0.8125rem;
+  letter-spacing: var(--gj-tracking-button);
+  text-transform: uppercase;
+  text-decoration: none;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--gj-duration) var(--gj-ease), color var(--gj-duration) var(--gj-ease), border-color var(--gj-duration) var(--gj-ease);
+}
+.gj-btn--primary { background: var(--gj-action-bg); color: var(--gj-action-text); }
+.gj-btn--primary:hover { background: var(--gj-action-bg-hover); color: var(--gj-action-text); }
+
+.gj-btn--secondary { background: transparent; border-color: var(--gj-olive-700); color: var(--gj-olive-900); }
+.gj-btn--secondary:hover { background: var(--gj-success-bg); color: var(--gj-olive-900); }
+
+/* Em fundo escuro */
+.gj-btn--light { background: var(--gj-paper); color: var(--gj-olive-900); }
+.gj-btn--light:hover { background: var(--gj-sage-300); color: var(--gj-olive-900); }
+
+.gj-btn--sm { min-height: var(--gj-touch-min); padding: 0 20px; font-size: 0.75rem; }
+.gj-btn--block { display: flex; width: 100%; }
+
+.gj-btn:disabled,
+.gj-btn[aria-disabled="true"] {
+  background: var(--gj-disabled-bg);
+  border-color: transparent;
+  color: var(--gj-disabled-text);
+  cursor: not-allowed;
+}
+
+/* Botão com aparência de link */
+.gj-link-btn {
+  background: none;
+  border: 0;
+  padding: var(--gj-space-2) 0;
+  min-height: var(--gj-touch-min);
+  color: var(--gj-link);
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.gj-link-btn:hover { color: var(--gj-link-hover); }
+
+/* Botão só-ícone (fechar, etc.) — sempre com aria-label */
+.gj-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--gj-touch-min); height: var(--gj-touch-min);
+  border: 0; border-radius: var(--gj-radius-pill);
+  background: transparent; color: var(--gj-olive-900);
+  cursor: pointer;
+  transition: background-color var(--gj-duration) var(--gj-ease);
+}
+.gj-icon-btn:hover { background: var(--gj-line); }
+
+/* ══ Formulário ═════════════════════════════════════════════════ */
+.gj-field { display: flex; flex-direction: column; gap: 6px; }
+
+.gj-label {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--gj-text);
+}
+.gj-label__optional { color: var(--gj-olive-700); font-weight: 300; }
+
+.gj-input,
+.gj-select,
+.gj-textarea {
+  width: 100%;
+  min-height: var(--gj-field-height);
+  padding: 0 14px;
+  border: 1px solid var(--gj-sage-300);
+  border-radius: var(--gj-radius-field);
+  background: var(--gj-surface);
+  color: var(--gj-text);
+  font-family: var(--gj-font-body);
+  font-size: 1rem; /* ≥16px evita zoom no iOS */
+  font-weight: 300;
+  transition: border-color var(--gj-duration) var(--gj-ease), box-shadow var(--gj-duration) var(--gj-ease);
+}
+.gj-textarea { padding-block: 12px; min-height: 104px; resize: vertical; line-height: 1.5; }
+.gj-select { appearance: none; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23363F10' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+
+.gj-input::placeholder, .gj-textarea::placeholder { color: var(--gj-disabled-text); }
+
+.gj-input:hover, .gj-select:hover, .gj-textarea:hover { border-color: var(--gj-olive-700); }
+.gj-input:focus-visible, .gj-select:focus-visible, .gj-textarea:focus-visible {
+  outline: none;
+  border-color: var(--gj-olive-900);
+  box-shadow: 0 0 0 3px rgba(141, 65, 78, 0.35); /* vinho translúcido = anel de foco */
+}
+
+.gj-input[aria-invalid="true"],
+.gj-select[aria-invalid="true"],
+.gj-textarea[aria-invalid="true"] { border: 1.5px solid var(--gj-error); }
+
+.gj-hint { font-size: 0.8125rem; color: var(--gj-olive-700); }
+.gj-error { font-size: 0.8125rem; font-weight: 400; color: var(--gj-error); }
+
+.gj-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.gj-fieldset > legend { padding: 0 0 var(--gj-space-2); }
+
+/* Escolha em pílula (rádio/checkbox reais por baixo)
+   <label class="gj-choice"><input type="radio" name="x"><span>Vou, com alegria</span></label> */
+.gj-choice { position: relative; display: inline-flex; }
+.gj-choice > input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.gj-choice > span {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: var(--gj-touch-min);
+  padding: 0 20px;
+  border: 1px solid var(--gj-sage-300);
+  border-radius: var(--gj-radius-pill);
+  font-size: 0.875rem; font-weight: 400;
+  color: var(--gj-olive-900);
+  transition: background-color var(--gj-duration) var(--gj-ease), color var(--gj-duration) var(--gj-ease), border-color var(--gj-duration) var(--gj-ease);
+}
+.gj-choice:hover > span { background: var(--gj-success-bg); }
+.gj-choice > input:checked + span { background: var(--gj-olive-900); border-color: var(--gj-olive-900); color: var(--gj-paper); }
+.gj-choice--decline > input:checked + span { background: var(--gj-rose-text); border-color: var(--gj-rose-text); color: var(--gj-paper); }
+.gj-choice > input:focus-visible + span { outline: 2px solid var(--gj-focus); outline-offset: 3px; }
+
+/* Linha de pessoa no RSVP */
+.gj-person {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--gj-space-3);
+  padding-block: var(--gj-space-3);
+  border-bottom: var(--gj-border);
+}
+.gj-person__name { font-weight: 400; }
+
+/* ══ Navegação ══════════════════════════════════════════════════ */
+.gj-nav {
+  position: sticky; top: 0; z-index: 30;
+  background: rgba(245, 241, 232, 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: var(--gj-border);
+}
+.gj-nav__inner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--gj-space-5);
+  max-width: var(--gj-content-max);
+  margin-inline: auto;
+  padding: var(--gj-space-3) var(--gj-gutter);
+}
+.gj-nav__brand { display: inline-flex; }
+.gj-nav__brand img { width: 38px; }
+.gj-nav__links { display: flex; align-items: center; gap: var(--gj-space-6); }
+.gj-nav__link {
+  padding-block: var(--gj-space-3);
+  border-bottom: 1px solid transparent;
+  color: var(--gj-text);
+  font-size: var(--gj-text-overline);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color var(--gj-duration) var(--gj-ease);
+}
+.gj-nav__link:hover,
+.gj-nav__link[aria-current="true"],
+.gj-nav__link[aria-current="page"] { color: var(--gj-olive-900); border-bottom-color: var(--gj-olive-500); }
+
+@media (max-width: 760px) {
+  .gj-nav__links { display: none; } /* no celular fica só monograma + CTA */
+}
+
+/* ══ Abas (admin) ═══════════════════════════════════════════════ */
+.gj-tabs { display: flex; gap: var(--gj-space-6); border-bottom: var(--gj-border); overflow-x: auto; }
+.gj-tab {
+  min-height: var(--gj-touch-min);
+  padding: 0 4px;
+  border: 0; border-bottom: 2px solid transparent;
+  background: none;
+  font-size: 0.8125rem; font-weight: 400; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gj-text);
+  cursor: pointer;
+}
+.gj-tab[aria-selected="true"] { border-bottom-color: var(--gj-olive-900); color: var(--gj-olive-900); }
+
+/* Filtro em pílula (admin) */
+.gj-chip {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--gj-sage-300);
+  border-radius: var(--gj-radius-pill);
+  background: transparent;
+  font-size: 0.8125rem; font-weight: 400;
+  color: var(--gj-olive-900);
+  cursor: pointer;
+}
+.gj-chip:hover { background: var(--gj-success-bg); }
+.gj-chip[aria-pressed="true"] { background: var(--gj-olive-900); border-color: var(--gj-olive-900); color: var(--gj-paper); }
+
+/* ══ Selos de status ════════════════════════════════════════════ */
+.gj-badge {
+  display: inline-flex; align-items: center;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--gj-radius-pill);
+  font-size: 0.6875rem; font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.gj-badge--success { background: var(--gj-success-bg); color: var(--gj-success); }
+.gj-badge--pending { border-color: var(--gj-sage-300); color: var(--gj-olive-700); }
+.gj-badge--declined { background: #EFE5E5; color: var(--gj-rose-text); }
+
+/* ══ Cartões ════════════════════════════════════════════════════ */
+.gj-card {
+  position: relative;
+  overflow: hidden;
+  display: flex; flex-direction: column; gap: var(--gj-space-3);
+  padding: clamp(var(--gj-space-5), 4vw, 36px) clamp(var(--gj-space-5), 3vw, 28px);
+  background: var(--gj-surface);
+  border: var(--gj-border);
+}
+.gj-card--paper { background: var(--gj-paper); }
+.gj-card--center { align-items: center; text-align: center; }
+.gj-card--dark { background: var(--gj-olive-900); border-color: var(--gj-olive-900); color: var(--gj-paper); --gj-heading: var(--gj-paper); }
+
+/* Ramo cortado no canto: <img class="gj-card__sprig" src="…/ramo.svg" alt="" aria-hidden="true"> */
+.gj-card__sprig {
+  position: absolute; right: -70px; top: -30px;
+  width: 200px;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.gj-card > :not(.gj-card__sprig) { position: relative; }
+
+/* Cartão de evento (cerimônia / recepção / traje) */
+.gj-event__time { font-family: var(--gj-font-display); font-size: 2.5rem; line-height: 1; color: var(--gj-heading); }
+
+/* Número em destaque (admin) */
+.gj-stat { display: flex; flex-direction: column; gap: 4px; padding: 20px 22px; background: var(--gj-surface); border: var(--gj-border); }
+.gj-stat--dark { background: var(--gj-olive-900); border-color: var(--gj-olive-900); color: var(--gj-paper); }
+.gj-stat__label { font-size: var(--gj-text-overline); font-weight: 400; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gj-olive-700); }
+.gj-stat--dark .gj-stat__label, .gj-stat--dark .gj-stat__note { color: var(--gj-success-bg); }
+.gj-stat__value { font-family: var(--gj-font-display); font-size: 2.5rem; line-height: 1.1; color: var(--gj-olive-900); font-variant-numeric: tabular-nums; }
+.gj-stat--dark .gj-stat__value { color: var(--gj-paper); }
+.gj-stat__note { font-size: 0.8125rem; }
+
+/* Barra de progresso */
+.gj-progress { height: 6px; background: var(--gj-line); border-radius: var(--gj-radius-pill); overflow: hidden; }
+.gj-progress > span { display: block; height: 100%; width: var(--value, 0%); background: var(--gj-olive-700); border-radius: inherit; transition: width .6s var(--gj-ease); }
+
+/* ══ Fotos e molduras ═══════════════════════════════════════════ */
+.gj-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--gj-line);
+  aspect-ratio: var(--gj-frame-ratio, 4 / 5);
+}
+.gj-frame > img, .gj-frame > picture > img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform .9s var(--gj-ease);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gj-frame:hover > img, .gj-frame:hover > picture > img { transform: scale(1.02); }
+}
+.gj-frame--arch { border-radius: var(--gj-radius-arch); }
+.gj-frame--oval { border-radius: var(--gj-radius-oval); }
+.gj-frame--pebble { border-radius: var(--gj-radius-pebble); }
+.gj-frame--outline { background: var(--gj-surface); border: 1px solid var(--gj-sage-300); }
+
+/* Placeholder enquanto a foto não chega: <div class="gj-frame gj-frame--arch gj-placeholder" data-label="Foto do casal"></div> */
+.gj-placeholder { display: flex; align-items: center; justify-content: center; }
+.gj-placeholder::after {
+  content: "[" attr(data-label) "]";
+  padding: var(--gj-space-4);
+  text-align: center;
+  font-size: 0.6875rem; font-weight: 400; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--gj-olive-700);
+}
+
+/* ══ Elementos de marca ═════════════════════════════════════════ */
+/* Divisor: fio sálvia + monograma + fio sálvia */
+.gj-divider { display: flex; align-items: center; justify-content: center; gap: var(--gj-space-4); }
+.gj-divider::before, .gj-divider::after { content: ""; flex: 0 1 56px; min-width: 16px; height: 1px; background: var(--gj-sage-300); }
+.gj-divider > img { width: 32px; }
+.gj-divider__text { font-family: var(--gj-font-display); font-size: clamp(0.8125rem, 0.75rem + 0.4vw, 0.9375rem); letter-spacing: 0.2em; white-space: nowrap; color: var(--gj-heading); }
+
+/* Título de seção com capitular manuscrita
+   <h2 class="gj-capital" aria-label="Presentes"><span aria-hidden="true">P</span><span aria-hidden="true">resentes</span></h2> */
+.gj-capital {
+  display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap;
+  color: var(--gj-heading);
+}
+.gj-capital > :first-child { font-family: var(--gj-font-script); font-size: clamp(3.75rem, 2.8rem + 4vw, 5.25rem); line-height: 0.8; letter-spacing: 0; }
+.gj-capital > :last-child { font-family: var(--gj-font-display); font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem); letter-spacing: var(--gj-tracking-heading); }
+
+/* Cabeçalho de seção padrão: overline + título + texto */
+.gj-section-head { display: flex; flex-direction: column; align-items: center; gap: var(--gj-space-4); max-width: var(--gj-prose-max); margin: 0 auto var(--gj-space-7); text-align: center; }
+
+/* Ilustração da baía ancorada no rodapé de uma seção */
+.gj-bay { display: block; width: 100%; max-width: 1600px; margin-inline: auto; }
+
+/* ══ Contagem regressiva ════════════════════════════════════════ */
+.gj-countdown {
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding: 28px 24px 24px;
+  background: var(--gj-olive-900);
+  color: var(--gj-paper);
+}
+.gj-countdown__lead { font-family: var(--gj-font-script); font-size: 2rem; line-height: 1; color: var(--gj-sage-300); }
+.gj-countdown__units { display: flex; gap: clamp(16px, 5vw, 36px); }
+.gj-countdown__unit { display: flex; flex-direction: column; align-items: center; }
+.gj-countdown__value { font-family: var(--gj-font-display); font-size: clamp(2rem, 1.4rem + 3vw, 3rem); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.gj-countdown__label { font-size: 0.6875rem; font-weight: 400; letter-spacing: 0.28em; text-transform: uppercase; }
+
+/* ══ Item de presente ═══════════════════════════════════════════ */
+.gj-gift { align-items: center; text-align: center; }
+.gj-gift .gj-frame { width: 100%; max-width: 200px; --gj-frame-ratio: 5 / 6; }
+.gj-gift__title { font-size: 1.1875rem; }
+.gj-gift__value { font-weight: 400; font-variant-numeric: tabular-nums; }
+
+/* Pix copia e cola */
+.gj-copy { display: flex; gap: var(--gj-space-2); }
+.gj-copy__code {
+  flex: 1 1 auto; min-width: 0;
+  padding: 13px 12px;
+  border: var(--gj-border);
+  background: var(--gj-surface);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8125rem;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* ══ Diálogo (use <dialog class="gj-dialog">) ═══════════════════ */
+.gj-dialog {
+  width: min(460px, calc(100% - 32px));
+  max-height: calc(100svh - 32px);
+  padding: 36px 28px;
+  border: 0;
+  background: var(--gj-paper);
+  color: var(--gj-text);
+}
+.gj-dialog::backdrop { background: rgba(54, 63, 16, 0.55); }
+.gj-dialog__close { position: absolute; top: 8px; right: 8px; }
+
+/* Painel lateral (admin) */
+.gj-drawer {
+  margin: 0 0 0 auto;
+  width: min(440px, 100%);
+  height: 100svh; max-height: none;
+  padding: 28px;
+  border: 0; border-left: var(--gj-border);
+  background: var(--gj-surface);
+}
+.gj-drawer::backdrop { background: rgba(54, 63, 16, 0.35); }
+
+/* ══ Tabela (admin) ═════════════════════════════════════════════ */
+.gj-table-wrap { position: relative; overflow-x: auto; background: var(--gj-surface); border: var(--gj-border); }
+.gj-table { width: 100%; min-width: 820px; border-collapse: collapse; font-size: 0.875rem; }
+.gj-table th {
+  padding: 14px 12px;
+  text-align: left;
+  font-size: 0.6875rem; font-weight: 400; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gj-olive-700);
+  border-bottom: var(--gj-border);
+}
+.gj-table td { padding: 14px 12px; border-bottom: var(--gj-border); vertical-align: middle; }
+.gj-table th:first-child, .gj-table td:first-child { padding-left: 18px; }
+.gj-table th:last-child, .gj-table td:last-child { padding-right: 18px; }
+.gj-table tbody tr { transition: background-color var(--gj-duration) var(--gj-ease); }
+.gj-table tbody tr:hover { background: var(--gj-paper); }
+.gj-table .gj-num { font-variant-numeric: tabular-nums; }
+
+/* Aviso */
+.gj-notice { padding: 10px 14px; border: 1px dashed var(--gj-sage-300); font-size: 0.8125rem; font-weight: 400; color: var(--gj-olive-700); }
+.gj-notice--error { border-style: solid; border-color: var(--gj-error); color: var(--gj-error); }
+
+/* ══ Efeitos (poucos, de propósito) ═════════════════════════════ */
+@keyframes gj-fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes gj-draw { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes gj-slide-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 1. Entrada da capa — escalonar com gj-delay-1…4 */
+  .gj-enter { animation: gj-fade-up 1.1s var(--gj-ease) both; }
+  .gj-delay-1 { animation-delay: .15s; }
+  .gj-delay-2 { animation-delay: .35s; }
+  .gj-delay-3 { animation-delay: .55s; }
+  .gj-delay-4 { animation-delay: .8s; }
+
+  /* 2. Logotipo "sendo escrito" — usar uma vez, na capa */
+  .gj-draw { animation: gj-draw 2.4s cubic-bezier(.4, 0, .2, 1) .4s both; }
+
+  /* 3. Revelar ao rolar — reveal.js marca <html class="gj-js"> e adiciona .is-visible.
+        Sem JS o conteúdo nunca fica escondido. */
+  .gj-js .gj-reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--gj-ease), transform .9s var(--gj-ease); }
+  .gj-js .gj-reveal.is-visible { opacity: 1; transform: none; }
+
+  /* 4. Painel lateral entrando */
+  .gj-drawer[open] { animation: gj-slide-in .32s var(--gj-ease) both; }
+}
+
+/* ══ Monograma "sendo escrito" ══════════════════════════════════
+   Use o SVG de assets/monogram-write.svg INLINE no HTML (não em <img>: a animação
+   depende do CSS da página). Cada traço tem uma máscara que a "caneta" revela:
+   G (bojo → barra → filete) e depois J (serifa → haste → laço → linha do infinito).
+   Ajuste o início com --gj-mono-start (padrão 0s). Final idêntico ao monogram.svg. */
+.gj-mono-write { display: block; width: 100%; height: auto; }
+.gj-mono-write .pen { stroke-dasharray: 1 2; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .gj-mono-write .pen { animation: gj-pen 1s cubic-bezier(.45, .05, .35, 1) both; }
+  .gj-mono-write .pen-g1 { animation-duration: 1.3s;  animation-delay: calc(var(--gj-mono-start, 0s) + 0s); }
+  .gj-mono-write .pen-g2 { animation-duration: .25s;  animation-delay: calc(var(--gj-mono-start, 0s) + 1.25s); }
+  .gj-mono-write .pen-g3 { animation-duration: .2s;   animation-delay: calc(var(--gj-mono-start, 0s) + 1.5s); }
+  .gj-mono-write .pen-j1 { animation-duration: .25s;  animation-delay: calc(var(--gj-mono-start, 0s) + 1.7s); }
+  .gj-mono-write .pen-j2 { animation-duration: 1.8s;  animation-delay: calc(var(--gj-mono-start, 0s) + 1.9s); }
+}
+@keyframes gj-pen { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Logotipo escrito com borda suave (substitui .gj-draw na abertura) */
+@media (prefers-reduced-motion: no-preference) {
+  .gj-write {
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 40%, transparent 60%, transparent 100%);
+            mask-image: linear-gradient(90deg, #000 0, #000 40%, transparent 60%, transparent 100%);
+    -webkit-mask-size: 250% 100%; mask-size: 250% 100%;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    animation: gj-write 3.4s cubic-bezier(.45, .05, .35, 1) var(--gj-write-start, 1s) both;
+  }
+}
+@keyframes gj-write { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }

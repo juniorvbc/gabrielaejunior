@@ -1,0 +1,450 @@
+<!--
+  PROTÓTIPO DO CANVAS (Claude Design) — referência visual e de comportamento, NÃO é código de produção.
+  Formato .dc.html: {{valor}} = dado vindo de renderVals(); <sc-if>/<sc-for> = condicional/repetição;
+  o <script type="text/x-dc"> no fim tem a lógica de exemplo (estados, dados fictícios).
+  Links "X.dc.html" = outra página (ver design/README.md para as rotas). Imagens já apontam para o repositório.
+-->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Site · Gabriela e Junior</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&amp;family=Outfit:wght@300;400;500&amp;family=Pinyon+Script&amp;display=swap">
+<style>
+body{margin:0;background:#F5F1E8}
+html{scroll-behavior:smooth}
+a{color:#5C673C}a:hover{color:#363F10}
+.btn-p{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 28px;border:none;border-radius:999px;background:#363F10;color:#F5F1E8;font-family:'Outfit',sans-serif;font-weight:400;font-size:13px;letter-spacing:.24em;text-decoration:none;cursor:pointer;transition:background .24s ease, transform .24s ease}
+.btn-p:hover{background:#5C673C;color:#F5F1E8}
+.btn-s{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 28px;border:1px solid #5C673C;border-radius:999px;background:transparent;color:#363F10;font-family:'Outfit',sans-serif;font-weight:400;font-size:13px;letter-spacing:.24em;text-decoration:none;cursor:pointer;transition:background .24s ease}
+.btn-s:hover{background:#E3E8D4;color:#363F10}
+.btn-p:focus-visible,.btn-s:focus-visible,.pill:focus-visible,a:focus-visible{outline:2px solid #8D414E;outline-offset:3px}
+.pill{height:44px;padding:0 20px;border-radius:999px;border:1px solid #BFC7A3;background:transparent;color:#363F10;font-family:'Outfit',sans-serif;font-size:14px;font-weight:400;cursor:pointer;transition:background .2s ease}
+.pill:hover{background:#E3E8D4}
+.pill-on{background:#363F10;border-color:#363F10;color:#F5F1E8}
+.pill-on:hover{background:#363F10}
+.pill-no{background:#7F6262;border-color:#7F6262;color:#F5F1E8}
+.pill-no:hover{background:#7F6262}
+.navlink{color:#3B3F2C;text-decoration:none;white-space:nowrap;padding:12px 0;border-bottom:1px solid transparent;transition:border-color .24s ease}
+.navlink:hover{color:#363F10;border-bottom-color:#6D794A}
+.photo{transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.photo:hover{transform:scale(1.015)}
+.wm-s{display:none}
+.navlinks{display:flex}
+@media (max-width:760px){.wm-h{display:none}.wm-s{display:block}.navlinks{display:none}}
+.hero-img{transform-origin:54% 62%}
+.cue{transform:translateX(-50%)}
+.pen{stroke-dasharray:1 2;stroke-dashoffset:0}
+@keyframes gj-photo{from{opacity:0}to{opacity:1}}
+@keyframes gj-zoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes gj-cue{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@keyframes gj-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes gj-draw{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes gj-rv{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+.in{animation:gj-in 1.1s cubic-bezier(.2,.7,.2,1) both}
+.hero-img{animation:gj-photo 1.8s ease-out both, gj-zoom 14s cubic-bezier(.2,.7,.2,1) both}
+.h1d{animation-delay:8s}.h5d{animation-delay:8.7s}
+.cue.in{animation-name:gj-in-cue}
+@keyframes gj-in-cue{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translateX(-50%)}}
+.cue-line{animation:gj-cue 2.4s ease-in-out 9.3s infinite}
+.d1{animation-delay:.15s}.d2{animation-delay:.35s}.d3{animation-delay:.55s}.d4{animation-delay:.8s}
+.draw{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 40%,transparent 60%,transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 40%,transparent 60%,transparent 100%);-webkit-mask-size:250% 100%;mask-size:250% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:gj-write 3.4s cubic-bezier(.45,.05,.35,1) 1s both}
+@keyframes gj-write{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+.run .pen{animation:gj-pen 1s cubic-bezier(.45,.05,.35,1) both}
+.run .pen-g1{animation-duration:1.3s;animation-delay:4.4s}
+.run .pen-g2{animation-duration:.25s;animation-delay:5.65s}
+.run .pen-g3{animation-duration:.2s;animation-delay:5.9s}
+.run .pen-j1{animation-duration:.25s;animation-delay:6.1s}
+.run .pen-j2{animation-duration:1.8s;animation-delay:6.3s}
+@keyframes gj-pen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@supports (animation-timeline: view()){.rv{animation:gj-rv linear both;animation-timeline:view();animation-range:entry 0% cover 28%}}
+}
+/* ── Galeria (carrossel) ── */
+.gal-slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity 1.2s ease,visibility 0s linear 1.2s}
+.gal-slide.on{opacity:1;visibility:visible;transition:opacity 1.2s ease,visibility 0s}
+.ph{overflow:hidden;background:#E3DFD3}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.ph-arch{height:100%;aspect-ratio:3/4;max-width:100%;border-radius:999px 999px 0 0}
+.ph-wide{width:100%;height:100%}
+.duo{height:100%;width:100%;display:flex;justify-content:center;gap:clamp(16px,3vw,40px)}
+.duo-a{height:96%;aspect-ratio:3/4;align-self:flex-end;border-radius:999px 999px 0 0}
+.duo-b{height:76%;aspect-ratio:4/5;align-self:flex-start}
+.gal-btn{width:44px;height:44px;border-radius:999px;border:1px solid #BFC7A3;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s ease}
+.gal-btn:hover{background:#E3E8D4}
+.dot{position:relative;width:40px;height:44px;border:none;background:none;padding:0;cursor:pointer}
+.dot::before{content:"";position:absolute;left:4px;right:4px;top:21px;height:2px;background:#E3DFD3}
+.dot-fill{position:absolute;left:4px;top:21px;height:2px;width:0;background:#5C673C}
+.dot.past .dot-fill{width:calc(100% - 8px)}
+.dot.now .dot-fill{width:calc(100% - 8px)}
+.gal-btn:focus-visible,.dot:focus-visible{outline:2px solid #8D414E;outline-offset:2px}
+@media (max-width:640px){.duo-b{display:none}.duo-a{height:100%;align-self:center}}
+@media (prefers-reduced-motion:no-preference){
+.gal-slide img{transform:scale(1.08);transition:transform 7s cubic-bezier(.2,.7,.2,1)}
+.gal-slide.on img{transform:scale(1)}
+.ph-wide img{transform:scale(1.1) translateX(-2%)}
+.gal-slide.on .ph-wide img{transform:none}
+.duo-b{transform:translateY(48px);opacity:0;transition:transform 1.3s cubic-bezier(.2,.7,.2,1) .35s,opacity 1.1s ease .35s}
+.gal-slide.on .duo-b{transform:none;opacity:1}
+.duo-a{transform:translateY(-24px);transition:transform 1.3s cubic-bezier(.2,.7,.2,1)}
+.gal-slide.on .duo-a{transform:none}
+.dot.now .dot-fill{width:0;animation:gal-bar 6s linear forwards}
+.paused .dot.now .dot-fill,.gal-paused .dot.now .dot-fill{animation-play-state:paused}
+@keyframes gal-bar{from{width:0}to{width:calc(100% - 8px)}}
+}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F1E8; color: #3B3F2C; font-family: 'Outfit', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.65">
+
+  <header style="position: fixed; top: 0; left: 0; right: 0; z-index: 20; background: rgba(245, 241, 232, 0.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid #E3DFD3; opacity: {{nav.op}}; transform: translateY({{nav.y}}); visibility: {{nav.vis}}; transition: opacity .5s ease, transform .5s cubic-bezier(.2,.7,.2,1), visibility .5s">
+    <nav aria-label="Principal" style="max-width: 1120px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 24px">
+      <a href="#inicio" aria-label="Início" style="display: flex"><img src="../../design-system/assets/monogram.svg" alt="" style="width: 38px; height: auto"></a>
+      <div class="navlinks" style="align-items: center; gap: 32px; font-size: 12px; font-weight: 400; letter-spacing: 0.22em">
+        <a class="navlink" href="#historia">NOSSA HISTÓRIA</a>
+        <a class="navlink" href="#celebracao">CELEBRAÇÃO</a>
+        <a class="navlink" href="#presentes">PRESENTES</a>
+      </div>
+      <a class="btn-p" href="confirmacao.dc.html" style="height: 44px; padding: 0 20px; font-size: 12px">CONFIRMAR PRESENÇA</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="inicio" aria-label="Abertura" style="position: relative; height: 100vh; min-height: 620px; max-height: 1100px; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center">
+      <picture>
+        <source media="(max-width: 760px)" srcset="../../fotos/hero/hero-mobile.jpg">
+        <img class="hero-img" src="../../fotos/hero/hero-desktop.jpg" alt="Gabriela e Junior abraçados no mar, com barcos e o céu de Salvador ao fundo" fetchpriority="high" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 54% 60%">
+      </picture>
+      <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(245, 241, 232, 0.82) 0%, rgba(245, 241, 232, 0.55) 26%, rgba(245, 241, 232, 0) 52%, rgba(245, 241, 232, 0) 80%, rgba(245, 241, 232, 1) 100%)"></div>
+
+      <div style="position: relative; z-index: 1; padding: clamp(104px, 17vh, 168px) 16px 0; display: flex; flex-direction: column; align-items: center">
+        <span class="in h1d" style="font-size: 12px; font-weight: 500; letter-spacing: 0.32em; color: #5C673C">13 · 03 · 2027 &#160;—&#160; SALVADOR, BAHIA</span>
+        <div class="run" style="width: clamp(64px, 8vw, 84px); margin-top: clamp(20px, 4vh, 36px)"><svg class="mono" style="display: block; width: 100%; height: auto" viewBox="309.58 105.49 90.11 90.18" role="img" aria-label="Monograma GJ" xmlns="http://www.w3.org/2000/svg"><defs><mask id="gj-mask-g" maskUnits="userSpaceOnUse" x="300" y="100" width="110" height="100"><path class="pen pen-g1" d="M 393 122 C 393 115, 388 109.5, 379.5 109.4 C 368 109.5, 361 115, 356 123 C 350 132, 347 140, 347.2 148 C 347.5 156, 350 160, 353 163 C 357 167, 361 168.6, 365.5 168.6 C 371 168.6, 376 166.5, 380.5 163.5 L 385.5 143" pathLength="1" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path><path class="pen pen-g2" d="M 376.5 140.5 L 395.5 140.5" pathLength="1" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path><path class="pen pen-g3" d="M 396.6 124 C 396.8 130, 396 134, 394.3 139" pathLength="1" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path></mask><mask id="gj-mask-j" maskUnits="userSpaceOnUse" x="300" y="100" width="110" height="100"><path class="pen pen-j1" d="M 356.5 127.4 L 375 127.4" pathLength="1" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path><path class="pen pen-j2" d="M 364 128.5 L 357.5 158 L 354.5 168.5 C 352.5 176, 350 184, 344 189.5 C 339 193, 335 192.5, 330.8 192 C 322 191, 315 185, 312.8 175 C 311.5 167, 316 160, 327 156 C 333 154, 338 153.2, 342.6 152.8 L 364.5 151.6 L 381.5 146.2" pathLength="1" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path></mask></defs><path mask="url(#gj-mask-g)" fill="#6D794A" fill-rule="evenodd" d="M 356.64 166.71 C 354.12 165.68 352.02 164.24 350.28 162.40 C 348.55 160.57 347.12 158.36 346.01 155.83 C 344.91 153.28 344.28 150.50 344.14 147.48 C 344.00 144.46 344.31 141.26 345.05 137.87 C 346.01 133.76 347.65 129.82 349.95 126.07 C 352.25 122.32 354.93 119.09 357.98 116.39 C 361.01 113.68 364.40 111.52 368.08 109.91 C 371.79 108.30 375.46 107.48 379.12 107.48 C 381.85 107.48 384.37 107.90 386.69 108.70 C 389.01 109.52 390.88 110.55 392.29 111.80 C 393.72 113.04 394.80 114.39 395.52 115.82 C 396.26 117.26 396.55 118.62 396.42 119.92 C 396.31 120.94 395.85 121.87 395.07 122.68 C 394.26 123.5 393.35 123.90 392.32 123.90 C 391.56 123.90 390.95 123.65 390.49 123.16 C 390.03 122.68 389.80 122.07 389.80 121.35 C 389.74 117.12 388.81 113.87 387.01 111.62 C 385.22 109.35 382.52 108.22 378.91 108.22 C 375.20 108.22 371.46 109.53 367.68 112.18 C 363.90 114.82 360.57 118.42 357.67 122.98 C 354.78 127.55 352.68 132.51 351.42 137.87 C 350.41 141.96 350.05 145.80 350.33 149.41 C 350.59 153.01 351.31 156.14 352.49 158.83 C 353.67 161.51 355.35 163.63 357.51 165.19 C 359.67 166.74 362.15 167.53 364.94 167.53 C 369.91 167.53 374.99 165.78 379.32 163.21 C 379.40 162.87 379.76 161.36 380.37 158.71 C 380.99 156.05 381.60 153.47 382.20 150.95 C 382.80 148.44 383.18 146.80 383.33 146.08 C 383.88 143.78 383.60 142.21 382.50 141.38 C 381.41 140.56 379.66 140.15 377.25 140.15 L 377.42 139.41 L 394.95 139.41 L 394.76 140.15 C 392.35 140.15 390.81 141.53 390.17 144.29 C 389.78 145.98 386.42 161.84 385.83 161.84 C 383.62 163.47 381.25 164.83 378.73 165.94 C 375.05 167.55 371.41 168.37 367.77 168.37 C 364.20 168.37 359.84 168.02 356.64 166.71 Z M 396.85 123.52 C 397.00 124.17 397.11 124.82 397.19 125.48 C 397.68 129.65 396.80 133.97 394.71 137.62 C 394.69 137.67 394.65 137.69 394.60 137.69 L 394.49 137.69 C 394.44 137.69 394.39 137.67 394.37 137.62 C 394.34 137.58 394.34 137.53 394.37 137.49 C 396.05 134.36 396.82 130.77 396.59 127.23 C 396.53 126.25 396.39 125.27 396.18 124.31 C 396.17 124.27 396.18 124.24 396.20 124.21 C 396.35 123.98 396.48 123.74 396.60 123.49 C 396.62 123.44 396.68 123.41 396.74 123.41 C 396.80 123.42 396.84 123.46 396.85 123.52"></path><path mask="url(#gj-mask-j)" fill="#6D794A" fill-rule="evenodd" d="M 353.48 156.35 L 359.91 131.74 C 360.64 128.93 359.83 127.39 357.49 127.08 C 357.66 126.77 357.83 126.46 358.00 126.15 L 374.03 126.15 L 373.82 127.03 C 370.77 127.03 368.84 128.59 368.02 131.74 L 359.47 164.42 C 359.19 164.25 358.91 164.07 358.64 163.88 C 356.63 162.44 355.19 160.50 354.20 158.25 C 353.93 157.63 353.69 157 353.48 156.35 Z M 333.01 193.66 C 331.45 193.66 329.96 193.50 328.55 193.18 C 324.08 192.50 319.97 190.31 316.86 186.95 C 314.97 184.91 313.51 182.66 312.64 180.01 C 311.78 177.39 311.57 174.65 311.64 171.91 C 311.71 169.42 312.51 166.76 313.61 164.53 C 314.94 161.85 316.88 159.44 319.38 157.76 C 320.89 156.76 322.63 156 324.33 155.38 C 326.33 154.66 328.41 154.09 330.48 153.62 C 334.47 152.72 338.55 152.12 342.60 151.65 C 342.62 151.73 342.63 151.81 342.64 151.88 L 342.51 151.90 C 340 152.23 337.48 152.61 335 153.14 C 332.57 153.66 330.14 154.22 327.77 154.95 C 325.40 155.68 323 156.60 320.86 157.87 C 316.30 160.59 313.50 166.18 312.99 171.35 C 312.47 176.63 314.57 181.80 318.24 185.57 C 321.82 189.25 326.85 191.50 332.03 191.02 C 337.39 190.53 341.80 188.61 344.96 184.13 C 345.89 182.81 346.66 181.35 347.32 179.81 C 347.50 179.21 347.68 178.58 347.85 177.93 L 351.08 165.54 C 352.59 166.75 354.26 167.71 356.08 168.45 C 356.78 168.74 357.5 168.99 358.21 169.20 L 357.03 173.73 C 355.96 177.76 354.80 181.04 353.54 183.58 C 352.28 186.11 350.67 188.14 348.74 189.67 C 346.82 191.20 344.62 192.24 342.17 192.81 C 339.72 193.38 336.67 193.66 333.01 193.66 Z M 380.75 145.94 C 380.12 146.19 379.50 146.43 378.87 146.67 C 377.87 147.04 376.85 147.38 375.84 147.72 C 374.37 148.21 372.89 148.69 371.41 149.15 C 369.91 149.61 368.41 150.06 366.91 150.47 C 366.13 150.68 365.35 150.90 364.57 151.06 C 364.5 151.07 364.43 151.03 364.41 150.96 C 364.39 150.90 364.42 150.83 364.49 150.80 C 364.58 150.76 364.68 150.72 364.78 150.68 C 365.46 150.42 366.15 150.20 366.83 149.99 C 367.56 149.77 368.29 149.56 369.02 149.35 C 369.55 149.20 370.08 149.06 370.60 148.89 C 372.96 148.10 375.30 147.25 377.62 146.36 C 378.65 145.97 379.67 145.55 380.68 145.10 C 380.73 145.08 380.77 145.08 380.81 145.11 C 380.85 145.14 380.87 145.18 380.87 145.23 C 380.86 145.43 380.85 145.63 380.83 145.83 C 380.83 145.88 380.80 145.92 380.75 145.94 Z"></path></svg></div>
+        <h1 style="margin: clamp(16px, 3vh, 28px) 0 0; font-weight: 400; display: flex; justify-content: center">
+          <img class="wm-h draw" src="../../design-system/assets/wordmark.svg" alt="Gabriela e Junior" style="width: min(660px, 86vw); height: auto">
+          <img class="wm-s draw" src="../../design-system/assets/wordmark-stacked.svg" alt="Gabriela e Junior" style="width: min(270px, 74vw); height: auto">
+        </h1>
+      </div>
+
+      <a class="in h5d cue" href="#contagem" aria-label="Rolar para as informações" style="position: absolute; z-index: 1; bottom: 28px; left: 50%; display: flex; flex-direction: column; align-items: center; gap: 10px; text-decoration: none; color: #363F10; font-size: 11px; font-weight: 400; letter-spacing: 0.3em">
+        <span>ROLE</span>
+        <span class="cue-line" style="display: block; width: 1px; height: 40px; background: #363F10"></span>
+      </a>
+    </section>
+
+    <section id="contagem" style="padding: clamp(32px, 6vw, 64px) 16px 0; display: flex; flex-direction: column; align-items: center; gap: 28px; text-align: center">
+      <div class="rv" style="display: flex; flex-direction: column; align-items: center; gap: 10px">
+        <span style="font-family: 'Cinzel', serif; font-size: clamp(20px, 2.4vw, 26px); letter-spacing: 0.1em; color: #363F10">Sábado, 13 de março de 2027 · 16h</span>
+        <span style="font-size: 17px">Casa Baluarte · Santo Antônio Além do Carmo · Salvador</span>
+      </div>
+      <div class="rv" style="background: #363F10; color: #F5F1E8; padding: 28px 24px 24px; width: min(520px, 100%); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 14px">
+        <span style="font-family: 'Pinyon Script', cursive; font-size: 32px; line-height: 1; color: #BFC7A3">faltam</span>
+        <div role="timer" aria-label="Contagem regressiva para o casamento" style="display: flex; gap: clamp(16px, 5vw, 36px)">
+          <div style="display: flex; flex-direction: column; align-items: center"><span style="font-family: 'Cinzel', serif; font-size: clamp(32px, 6vw, 48px); line-height: 1.1">{{cd.days}}</span><span style="font-size: 11px; font-weight: 400; letter-spacing: 0.28em">DIAS</span></div>
+          <div style="display: flex; flex-direction: column; align-items: center"><span style="font-family: 'Cinzel', serif; font-size: clamp(32px, 6vw, 48px); line-height: 1.1">{{cd.hours}}</span><span style="font-size: 11px; font-weight: 400; letter-spacing: 0.28em">HORAS</span></div>
+          <div style="display: flex; flex-direction: column; align-items: center"><span style="font-family: 'Cinzel', serif; font-size: clamp(32px, 6vw, 48px); line-height: 1.1">{{cd.mins}}</span><span style="font-size: 11px; font-weight: 400; letter-spacing: 0.28em">MIN</span></div>
+          <div style="display: flex; flex-direction: column; align-items: center" aria-hidden="true"><span style="font-family: 'Cinzel', serif; font-size: clamp(32px, 6vw, 48px); line-height: 1.1">{{cd.secs}}</span><span style="font-size: 11px; font-weight: 400; letter-spacing: 0.28em">SEG</span></div>
+        </div>
+      </div>
+      <div class="rv" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px">
+        <a class="btn-p" href="confirmacao.dc.html">CONFIRMAR PRESENÇA</a>
+        <a class="btn-s" href="#celebracao">VER DETALHES</a>
+      </div>
+      <img src="../../design-system/assets/baia.svg" alt="" aria-hidden="true" loading="lazy" style="display: block; width: 100%; max-width: 1600px; height: auto; margin-top: 16px">
+    </section>
+
+    <section id="historia" style="padding: clamp(64px, 10vw, 128px) 16px; max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 56px">
+      <div class="rv" style="display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; max-width: 640px">
+        <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.32em; color: #5C673C">NOSSA HISTÓRIA</span>
+        <h2 aria-label="Como tudo começou" style="margin: 0; font-weight: 400; display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; color: #363F10"><span aria-hidden="true" style="font-family: 'Pinyon Script', cursive; font-size: clamp(60px, 8vw, 84px); line-height: 0.8">C</span><span aria-hidden="true" style="font-family: 'Cinzel', serif; font-size: clamp(28px, 4vw, 40px); letter-spacing: 0.06em">omo tudo começou</span></h2>
+        <p style="margin: 0; font-size: clamp(17px, 2vw, 20px); line-height: 1.7">[Um parágrafo curto sobre vocês dois: como se conheceram, o que os une, por que Salvador. Três ou quatro frases, no tom de vocês.]</p>
+      </div>
+
+      <div style="width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px">
+        <article class="rv" style="display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+          <div style="width: 200px; height: 260px; border-radius: 50%; overflow: hidden; background: #E3DFD3;"><img class="photo" src="../../fotos/web/gj-10.jpg" alt="As mãos de Gabriela e Junior quase se tocando sob uma árvore" loading="lazy" style="width: 100%; height: 100%; object-fit: cover"></div>
+          <span style="font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 0.2em; color: #8D414E">[ANO]</span>
+          <h3 style="margin: 0; font-family: 'Cinzel', serif; font-weight: 400; font-size: 22px; letter-spacing: 0.06em; color: #363F10">O primeiro encontro</h3>
+          <p style="margin: 0; font-size: 16px; max-width: 300px">[Onde e como se conheceram — uma ou duas frases.]</p>
+        </article>
+        <article class="rv" style="display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+          <div style="width: 200px; height: 260px; border-radius: 999px 999px 0 0; overflow: hidden; background: #E3DFD3;"><img class="photo" src="../../fotos/web/gj-25.jpg" alt="Gabriela e Junior abraçados na praia, sorrindo" loading="lazy" style="width: 100%; height: 100%; object-fit: cover"></div>
+          <span style="font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 0.2em; color: #8D414E">[ANO]</span>
+          <h3 style="margin: 0; font-family: 'Cinzel', serif; font-weight: 400; font-size: 22px; letter-spacing: 0.06em; color: #363F10">A vida a dois</h3>
+          <p style="margin: 0; font-size: 16px; max-width: 300px">[Um marco do relacionamento: namoro, viagem, casa nova.]</p>
+        </article>
+        <article class="rv" style="display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+          <div style="width: 200px; height: 260px; border-radius: 50%; overflow: hidden; background: #E3DFD3;"><img class="photo" src="../../fotos/web/gj-05.jpg" alt="Gabriela abraçando Junior, com a aliança à mostra" loading="lazy" style="width: 100%; height: 100%; object-fit: cover"></div>
+          <span style="font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 0.2em; color: #8D414E">[ANO]</span>
+          <h3 style="margin: 0; font-family: 'Cinzel', serif; font-weight: 400; font-size: 22px; letter-spacing: 0.06em; color: #363F10">O pedido</h3>
+          <p style="margin: 0; font-size: 16px; max-width: 300px">[Onde e como foi o pedido.]</p>
+        </article>
+      </div>
+
+      <div class="rv" style="display: flex; align-items: center; gap: 16px"><span style="width: 56px; height: 1px; background: #BFC7A3"></span><span style="font-family: 'Cinzel', serif; font-size: 15px; letter-spacing: 0.24em; color: #363F10">13 · 03 · 2027 — O SIM</span><span style="width: 56px; height: 1px; background: #BFC7A3"></span></div>
+    </section>
+
+    <section id="celebracao" style="background: #FBF9F4; border-top: 1px solid #E3DFD3; border-bottom: 1px solid #E3DFD3; padding: clamp(64px, 10vw, 128px) 16px; position: relative; overflow: hidden">
+      <img src="../../design-system/assets/ramo.svg" alt="" aria-hidden="true" style="position: absolute; right: -90px; top: -40px; width: 320px; height: auto; opacity: 0.4">
+      <div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 48px; position: relative">
+        <div class="rv" style="display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+          <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.32em; color: #5C673C">SÁBADO, 13 DE MARÇO DE 2027</span>
+          <h2 aria-label="A celebração" style="margin: 0; font-weight: 400; display: flex; align-items: baseline; justify-content: center; color: #363F10"><span aria-hidden="true" style="font-family: 'Pinyon Script', cursive; font-size: clamp(60px, 8vw, 84px); line-height: 0.8">C</span><span aria-hidden="true" style="font-family: 'Cinzel', serif; font-size: clamp(28px, 4vw, 40px); letter-spacing: 0.06em">elebração</span></h2>
+        </div>
+
+        <div style="width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px">
+          <article class="rv" style="background: #F5F1E8; border: 1px solid #E3DFD3; padding: 36px 28px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+            <span style="font-family: 'Cinzel', serif; font-size: 40px; color: #363F10; line-height: 1">16h</span>
+            <h3 style="margin: 6px 0 0; font-family: 'Cinzel', serif; font-weight: 400; font-size: 22px; letter-spacing: 0.08em; color: #363F10">Cerimônia</h3>
+            <p style="margin: 0; font-size: 16px">Pedimos que cheguem com 30 minutos de antecedência.</p>
+          </article>
+          <article class="rv" style="background: #F5F1E8; border: 1px solid #E3DFD3; padding: 36px 28px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+            <span style="font-family: 'Cinzel', serif; font-size: 40px; color: #363F10; line-height: 1">[HORÁRIO]</span>
+            <h3 style="margin: 6px 0 0; font-family: 'Cinzel', serif; font-weight: 400; font-size: 22px; letter-spacing: 0.08em; color: #363F10">Recepção</h3>
+            <p style="margin: 0; font-size: 16px">No mesmo local, na Casa Baluarte.</p>
+          </article>
+          <article class="rv" style="background: #F5F1E8; border: 1px solid #E3DFD3; padding: 36px 28px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+            <img src="../../design-system/assets/monogram.svg" alt="" aria-hidden="true" style="width: 40px; height: auto">
+            <h3 style="margin: 6px 0 0; font-family: 'Cinzel', serif; font-weight: 400; font-size: 22px; letter-spacing: 0.08em; color: #363F10">Traje</h3>
+            <p style="margin: 0; font-family: 'Cinzel', serif; font-size: 18px; letter-spacing: 0.08em; color: #363F10">Esporte fino</p>
+            <p style="margin: 0; font-size: 15px">Por favor, evite branco, off-white e verde musgo.</p>
+          </article>
+        </div>
+
+        <div class="rv" style="width: 100%; display: flex; flex-wrap: wrap; border: 1px solid #E3DFD3; background: #F5F1E8">
+          <div style="flex: 1 1 360px; min-height: 320px; background: #E3DFD3; overflow: hidden; position: relative"><img class="photo" src="../../fotos/local/casa-baluarte.jpg" alt="Fachada azul e branca da Casa Baluarte, com varanda, gramado e uma grande árvore ao entardecer" loading="lazy" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 45%"></div>
+          <div style="flex: 1 1 360px; padding: 40px 32px; display: flex; flex-direction: column; gap: 14px; justify-content: center">
+            <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.32em; color: #5C673C">LOCAL</span>
+            <h3 style="margin: 0; font-family: 'Cinzel', serif; font-weight: 400; font-size: 30px; letter-spacing: 0.06em; color: #363F10">Casa Baluarte</h3>
+            <p style="margin: 0">Ladeira do Baluarte, 20<br>Santo Antônio Além do Carmo<br>Salvador – Bahia</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; padding-top: 8px">
+              <a class="btn-s" href="https://maps.app.goo.gl/QZNSxzNMY6J7jfWB9" target="_blank" rel="noopener">COMO CHEGAR</a>
+              <a class="btn-s" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Casamento+Gabriela+e+Junior&amp;dates=20270313T190000Z/20270314T030000Z&amp;location=Casa+Baluarte,+Ladeira+do+Baluarte+20,+Salvador" target="_blank" rel="noopener">SALVAR NA AGENDA</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="galeria" class="{{gal.secCls}}" aria-roledescription="carrossel" aria-label="Fotos de Gabriela e Junior" style="padding: clamp(64px, 10vw, 128px) 16px; max-width: 1280px; margin: 0 auto">
+      <div class="rv" style="display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; margin-bottom: clamp(28px, 4vw, 44px)">
+        <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.32em; color: #5C673C">NÓS DOIS</span>
+        <h2 aria-label="Momentos" style="margin: 0; font-weight: 400; display: flex; align-items: baseline; justify-content: center; color: #363F10"><span aria-hidden="true" style="font-family: 'Pinyon Script', cursive; font-size: clamp(60px, 8vw, 84px); line-height: 0.8">M</span><span aria-hidden="true" style="font-family: 'Cinzel', serif; font-size: clamp(28px, 4vw, 40px); letter-spacing: 0.06em">omentos</span></h2>
+      </div>
+
+      <div class="{{gal.cls}}" onMouseEnter="{{gal.enter}}" onMouseLeave="{{gal.leave}}" onTouchStart="{{gal.touchStart}}" onTouchEnd="{{gal.touchEnd}}" style="position: relative; height: clamp(440px, 72vh, 780px)">
+        <sc-for list="{{gal.slides}}" as="sl" hint-placeholder-count="1">
+          <div class="{{sl.cls}}" role="group" aria-roledescription="slide" aria-label="{{sl.label}}" aria-hidden="{{sl.hidden}}">
+            <sc-if value="{{sl.isArch}}" hint-placeholder-val="{{ true }}">
+              <div class="ph ph-arch"><img src="{{sl.a}}" alt="{{sl.altA}}" loading="lazy" style="object-position: {{sl.pos}}"></div>
+            </sc-if>
+            <sc-if value="{{sl.isWide}}" hint-placeholder-val="{{ false }}">
+              <div class="ph ph-wide"><img src="{{sl.a}}" alt="{{sl.altA}}" loading="lazy" style="object-position: {{sl.pos}}"></div>
+            </sc-if>
+            <sc-if value="{{sl.isDuo}}" hint-placeholder-val="{{ false }}">
+              <div class="duo">
+                <div class="ph duo-a"><img src="{{sl.a}}" alt="{{sl.altA}}" loading="lazy"></div>
+                <div class="ph duo-b"><img src="{{sl.b}}" alt="{{sl.altB}}" loading="lazy"></div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; flex-wrap: wrap">
+        <span aria-hidden="true" style="font-family: 'Cinzel', serif; font-size: 15px; letter-spacing: 0.18em; color: #363F10; min-width: 72px">{{gal.counter}}</span>
+        <div style="display: flex; align-items: center; gap: 4px; flex: 1 1 auto; justify-content: center">
+          <sc-for list="{{gal.dots}}" as="d" hint-placeholder-count="7">
+            <button type="button" class="{{d.cls}}" aria-label="{{d.label}}" aria-current="{{d.current}}" onClick="{{d.go}}"><span class="dot-fill" onAnimationEnd="{{d.done}}"></span></button>
+          </sc-for>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px">
+          <button type="button" class="gal-btn" aria-label="Foto anterior" onClick="{{gal.prev}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#363F10" stroke-width="1.5"></path></svg></button>
+          <button type="button" class="gal-btn" aria-label="{{gal.pauseLabel}}" onClick="{{gal.togglePause}}">
+            <sc-if value="{{gal.isPaused}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#363F10"></path></svg></sc-if>
+            <sc-if value="{{gal.isPlaying}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="#363F10"></path></svg></sc-if>
+          </button>
+          <button type="button" class="gal-btn" aria-label="Próxima foto" onClick="{{gal.next}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="#363F10" stroke-width="1.5"></path></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="rsvp" style="background: #363F10; color: #F5F1E8; padding: clamp(64px, 10vw, 128px) 16px">
+      <div class="rv" style="max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center">
+        <img src="../../design-system/assets/monogram-cream.svg" alt="" aria-hidden="true" style="width: 48px; height: auto">
+        <h2 style="margin: 0; font-family: 'Cinzel', serif; font-weight: 400; font-size: clamp(28px, 4vw, 40px); letter-spacing: 0.06em">Confirme sua presença</h2>
+        <p style="margin: 0; color: #E3E8D4">Encontre seu convite pelo nome ou WhatsApp e responda por cada pessoa. Responda até [DATA LIMITE] — dá para alterar depois.</p>
+        <a href="confirmacao.dc.html" style="display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 28px; border-radius: 999px; background: #F5F1E8; color: #363F10; font-size: 13px; font-weight: 400; letter-spacing: 0.24em; text-decoration: none; margin-top: 8px">ENCONTRAR MEU CONVITE</a>
+      </div>
+    </section>
+
+    <section id="presentes" style="padding: clamp(64px, 10vw, 128px) 16px; max-width: 1120px; margin: 0 auto">
+      <div class="rv" style="position: relative; overflow: hidden; background: #FBF9F4; border: 1px solid #E3DFD3; padding: clamp(40px, 7vw, 72px) clamp(20px, 5vw, 56px); display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+        <img src="../../design-system/assets/ramo.svg" alt="" aria-hidden="true" style="position: absolute; right: -90px; top: -40px; width: 280px; height: auto; opacity: 0.4">
+        <span style="position: relative; font-size: 12px; font-weight: 400; letter-spacing: 0.32em; color: #5C673C">LISTA DE PRESENTES</span>
+        <h2 aria-label="Presentes" style="position: relative; margin: 0; font-weight: 400; display: flex; align-items: baseline; justify-content: center; color: #363F10"><span aria-hidden="true" style="font-family: 'Pinyon Script', cursive; font-size: clamp(60px, 8vw, 84px); line-height: 0.8">P</span><span aria-hidden="true" style="font-family: 'Cinzel', serif; font-size: clamp(28px, 4vw, 40px); letter-spacing: 0.06em">resentes</span></h2>
+        <p style="position: relative; margin: 0; max-width: 560px">Sua presença é o nosso maior presente. A lista abre assim que você responder o convite — qualquer que seja a resposta.</p>
+        <a class="btn-p" href="confirmacao.dc.html" style="position: relative; margin-top: 8px">RESPONDER E VER A LISTA</a>
+      </div>
+    </section>
+  </main>
+
+  <footer style="position: relative; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 56px; border-top: 1px solid #E3DFD3">
+    <img src="../../design-system/assets/wordmark-stacked.svg" alt="Gabriela e Junior" style="width: 200px; height: auto">
+    <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.32em; color: #5C673C">13 · 03 · 2027 · SALVADOR</span>
+    <img src="../../design-system/assets/baia.svg" alt="" aria-hidden="true" loading="lazy" style="display: block; width: 100%; max-width: 1600px; height: auto; margin-top: 16px">
+  </footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":7000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { now: Date.now(), scrolled: false, gi: 0, gHover: false, gPaused: false, step: 'busca', query: '', buscaErro: false, members: [], restr: '', msg: '', rsvpErro: false, gift: null, giftDone: false, copied: false };
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => this.setState({ now: Date.now() }), 1000);
+    this.onScroll = () => {
+      const sc = window.scrollY > 24;
+      if (sc !== this.state.scrolled) this.setState({ scrolled: sc });
+    };
+    window.addEventListener('scroll', this.onScroll, { passive: true });
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer);
+    window.removeEventListener('scroll', this.onScroll);
+  }
+  renderVals() {
+    const s = this.state;
+    const alvo = Date.parse('2027-03-13T16:00:00-03:00');
+    const ms = Math.max(0, alvo - s.now);
+    const pad = (n) => String(n).padStart(2, '0');
+    const cd = {
+      days: Math.floor(ms / 86400000),
+      hours: pad(Math.floor(ms / 3600000) % 24),
+      mins: pad(Math.floor(ms / 60000) % 60),
+      secs: pad(Math.floor(ms / 1000) % 60)
+    };
+    const titulo = (t) => t.trim().split(/\s+/).map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+    const setMember = (i, v) => {
+      const members = s.members.map((m, j) => (j === i ? { ...m, going: v } : m));
+      this.setState({ members: members, rsvpErro: false });
+    };
+    const members = s.members.map((m, i) => ({
+      name: m.name,
+      yes: m.going === true, notYes: m.going !== true,
+      no: m.going === false, notNo: m.going !== false,
+      setYes: () => setMember(i, true),
+      setNo: () => setMember(i, false)
+    }));
+    const vao = s.members.filter((m) => m.going === true).length;
+    const giftList = [
+      { id: 'g1', title: '[Jantar na lua de mel]', value: 'R$ [VALOR]' },
+      { id: 'g2', title: '[Passeio de barco]', value: 'R$ [VALOR]' },
+      { id: 'g3', title: '[Diária de hotel]', value: 'R$ [VALOR]' },
+      { id: 'g4', title: '[Utensílios da casa nova]', value: 'R$ [VALOR]' },
+      { id: 'g5', title: '[Plantas para a varanda]', value: 'R$ [VALOR]' },
+      { id: 'g6', title: '[Noite de vinhos]', value: 'R$ [VALOR]' }
+    ];
+    const nav = s.scrolled
+      ? { op: '1', y: '0', vis: 'visible' }
+      : { op: '0', y: '-100%', vis: 'hidden' };
+    const G = [
+      { t: 'duo', a: '../../fotos/paris/paris-torre-1.jpg', altA: 'Gabriela e Junior abraçados e sorrindo em frente à Torre Eiffel', b: '../../fotos/paris/paris-torre-2.jpg', altB: 'O casal abraçado, de olhos fechados, diante da Torre Eiffel' },
+      { t: 'wide', a: '../../fotos/web/gj-02.jpg', altA: 'Junior beija a testa de Gabriela na beira do mar', pos: '72% 60%' },
+      { t: 'arch', a: '../../fotos/paris/paris-arcos-2.jpg', altA: 'Gabriela e Junior abraçados sob arcadas de pedra', pos: '62% 50%' },
+      { t: 'duo', a: '../../fotos/paris/paris-piramide.jpg', altA: 'De mãos dadas diante da pirâmide de vidro do Louvre', b: '../../fotos/paris/paris-arcos-1.jpg', altB: 'O casal se olhando e sorrindo sob as arcadas' },
+      { t: 'wide', a: '../../fotos/web/gj-19.jpg', altA: 'O casal se beijando dentro do mar, com barcos ao fundo', pos: '62% 60%' },
+      { t: 'duo', a: '../../fotos/web/gj-16.jpg', altA: 'Gabriela e Junior sorrindo um para o outro dentro do mar', b: '../../fotos/web/gj-26.jpg', altB: 'Abraço de Gabriela em Junior, com a aliança à mostra' },
+      { t: 'arch', a: '../../fotos/web/gj-24.jpg', altA: 'O casal correndo na água, rindo' }
+    ];
+    const gn = G.length;
+    const goTo = (i) => this.setState({ gi: (i + gn) % gn });
+    const gPausedNow = s.gHover || s.gPaused;
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const gal = {
+      secCls: gPausedNow ? 'gal-paused' : '',
+      cls: gPausedNow ? 'paused' : '',
+      enter: () => this.setState({ gHover: true }),
+      leave: () => this.setState({ gHover: false }),
+      touchStart: (e) => { this.tx = e.touches && e.touches[0] ? e.touches[0].clientX : null; },
+      touchEnd: (e) => {
+        if (this.tx == null || !e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - this.tx; this.tx = null;
+        if (Math.abs(dx) > 40) goTo(s.gi + (dx < 0 ? 1 : -1));
+      },
+      prev: () => goTo(s.gi - 1),
+      next: () => goTo(s.gi + 1),
+      togglePause: () => this.setState({ gPaused: !s.gPaused }),
+      isPaused: s.gPaused, isPlaying: !s.gPaused,
+      pauseLabel: s.gPaused ? 'Retomar apresentação' : 'Pausar apresentação',
+      counter: pad2(s.gi + 1) + ' / ' + pad2(gn),
+      slides: G.map((g, i) => ({
+        cls: i === s.gi ? 'gal-slide on' : 'gal-slide',
+        hidden: i === s.gi ? 'false' : 'true',
+        label: (i + 1) + ' de ' + gn,
+        isArch: g.t === 'arch', isWide: g.t === 'wide', isDuo: g.t === 'duo',
+        a: g.a, altA: g.altA, b: g.b || '', altB: g.altB || '', pos: g.pos || '50% 50%'
+      })),
+      dots: G.map((g, i) => ({
+        cls: i === s.gi ? 'dot now' : (i < s.gi ? 'dot past' : 'dot'),
+        label: 'Ir para a foto ' + (i + 1),
+        current: i === s.gi ? 'true' : 'false',
+        go: () => goTo(i),
+        done: () => { if (i === s.gi) goTo(i + 1); }
+      }))
+    };
+    return {
+      gal: gal,
+      nav: nav,
+      cd: cd,
+      query: s.query,
+      onQuery: (e) => this.setState({ query: e.target.value, buscaErro: false }),
+      buscaErro: s.buscaErro,
+      buscar: () => {
+        if (s.query.trim().length < 3) { this.setState({ buscaErro: true }); return; }
+        this.setState({ step: 'convite', members: [{ name: titulo(s.query), going: null }, { name: '[Acompanhante do convite]', going: null }] });
+      },
+      isBusca: s.step === 'busca',
+      isConvite: s.step === 'convite',
+      isFeito: s.step === 'feito',
+      inviteName: s.members.length ? 'Convite de ' + s.members[0].name : '',
+      seatsLabel: s.members.length + ' lugares reservados para vocês',
+      members: members,
+      restr: s.restr,
+      onRestr: (e) => this.setState({ restr: e.target.value }),
+      msg: s.msg,
+      onMsg: (e) => this.setState({ msg: e.target.value }),
+      rsvpErro: s.rsvpErro,
+      enviar: () => {
+        if (s.members.some((m) => m.going === null)) { this.setState({ rsvpErro: true }); return; }
+        this.setState({ step: 'feito' });
+      },
+      voltar: () => this.setState({ step: 'busca', rsvpErro: false }),
+      feitoMsg: vao > 0
+        ? 'Recebemos sua resposta: ' + vao + (vao === 1 ? ' pessoa confirmada' : ' pessoas confirmadas') + '. Até 13 de março!'
+        : 'Recebemos sua resposta. Vamos sentir sua falta — obrigado por avisar.',
+      gifts: giftList.map((g) => ({ ...g, pick: () => this.setState({ gift: g, giftDone: false, copied: false }) })),
+      pickLivre: () => this.setState({ gift: { id: 'livre', title: 'Pix com valor livre', value: 'Você escolhe o valor' }, giftDone: false, copied: false }),
+      hasGift: !!s.gift,
+      gift: s.gift || { title: '', value: '' },
+      giftDone: s.giftDone,
+      giftNotDone: !s.giftDone,
+      copyLabel: s.copied ? 'COPIADO' : 'COPIAR',
+      copiar: () => {
+        try { navigator.clipboard.writeText('[CODIGO PIX]'); } catch (e) {}
+        this.setState({ copied: true });
+      },
+      confirmarPix: () => this.setState({ giftDone: true }),
+      fechar: () => this.setState({ gift: null, giftDone: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

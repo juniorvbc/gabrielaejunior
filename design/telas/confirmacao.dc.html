@@ -1,0 +1,380 @@
+<!--
+  PROTÓTIPO DO CANVAS (Claude Design) — referência visual e de comportamento, NÃO é código de produção.
+  Formato .dc.html: {{valor}} = dado vindo de renderVals(); <sc-if>/<sc-for> = condicional/repetição;
+  o <script type="text/x-dc"> no fim tem a lógica de exemplo (estados, dados fictícios).
+  Links "X.dc.html" = outra página (ver design/README.md para as rotas). Imagens já apontam para o repositório.
+-->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Confirmação de presença · Gabriela e Junior</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&amp;family=Outfit:wght@300;400;500&amp;family=Pinyon+Script&amp;display=swap">
+<style>
+body{margin:0;background:#F5F1E8}
+a{color:#5C673C}a:hover{color:#363F10}
+.btn-p{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 28px;border:none;border-radius:999px;background:#363F10;color:#F5F1E8;font-family:'Outfit',sans-serif;font-weight:400;font-size:13px;letter-spacing:.24em;text-decoration:none;cursor:pointer;transition:background .24s ease}
+.btn-p:hover{background:#5C673C;color:#F5F1E8}
+.btn-s{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 28px;border:1px solid #5C673C;border-radius:999px;background:transparent;color:#363F10;font-family:'Outfit',sans-serif;font-weight:400;font-size:13px;letter-spacing:.24em;text-decoration:none;cursor:pointer;transition:background .24s ease}
+.btn-s:hover{background:#E3E8D4;color:#363F10}
+.lnk{background:none;border:none;padding:10px 0;font-family:'Outfit',sans-serif;font-size:15px;font-weight:400;color:#5C673C;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.pill{height:44px;padding:0 20px;border-radius:999px;border:1px solid #BFC7A3;background:transparent;color:#363F10;font-family:'Outfit',sans-serif;font-size:14px;font-weight:400;cursor:pointer;transition:background .2s ease}
+.pill:hover{background:#E3E8D4}
+.pill-on{background:#363F10;border-color:#363F10;color:#F5F1E8}
+.pill-on:hover{background:#363F10}
+.pill-no{background:#7F6262;border-color:#7F6262;color:#F5F1E8}
+.pill-no:hover{background:#7F6262}
+.btn-p:focus-visible,.btn-s:focus-visible,.pill:focus-visible,.lnk:focus-visible,a:focus-visible{outline:2px solid #8D414E;outline-offset:3px}
+.field{height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #BFC7A3;border-radius:4px;background:#FBF9F4;font-family:'Outfit',sans-serif;font-size:16px;color:#3B3F2C;width:100%}
+.field:focus{outline:none;border-color:#363F10;box-shadow:0 0 0 3px rgba(141,65,78,.35)}
+
+/* ── Palco: envelope → folha do convite ─────── */
+.stage{--E:min(400px,86vw);position:relative;width:100%;max-width:600px;margin:0 auto}
+.search{display:flex;flex-direction:column;align-items:center;gap:36px}
+.env-wrap{margin-top:calc(var(--E) * .30)}
+.search-ui button:disabled,.search-ui input:disabled{opacity:.6;cursor:default}
+.face{position:absolute;left:50%;top:calc(var(--E) * .0142);width:calc(var(--E) * .86);height:calc(var(--E) * .5733);margin-left:calc(var(--E) * -.43);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:1;pointer-events:none}
+/* ── Envelope ───────────────────────────── */
+.env{position:relative;width:min(400px,86vw);aspect-ratio:3/2;perspective:1100px;filter:drop-shadow(0 18px 28px rgba(54,63,16,.14))}
+.env>div{position:absolute;left:0;right:0}
+.env-back{top:0;bottom:0;background:#E7E0CF;border-radius:4px}
+.env-card{left:7%!important;right:7%!important;top:7%;bottom:7%;background:#FBF9F4;border:1px solid #E3DFD3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:2}
+.env-front{top:0;bottom:0;background:#F1EBDD;clip-path:polygon(0 32%,50% 64%,100% 32%,100% 100%,0 100%);border-radius:0 0 4px 4px;z-index:3}
+.env-side{top:0;bottom:0;background:#ECE5D5;clip-path:polygon(0 0,0 100%,46% 60%);z-index:3}
+.env-side-r{clip-path:polygon(100% 0,100% 100%,54% 60%)}
+.env-flap{top:0;height:64%;background:#E9E2D2;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;z-index:5;backface-visibility:visible}
+.env-seal{left:50%!important;right:auto!important;top:64%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#363F10;box-shadow:0 0 0 3px #4a5520 inset,0 2px 6px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;z-index:6}
+@keyframes env-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes env-seal{0%{transform:scale(1);opacity:1}35%{transform:scale(1.12);opacity:1}100%{transform:scale(.4) rotate(-25deg);opacity:0}}
+@keyframes env-flap{0%{transform:rotateX(0);z-index:5}49%{z-index:5}50%{transform:rotateX(90deg);z-index:1}100%{transform:rotateX(180deg);z-index:1}}
+@keyframes env-card{0%{transform:translateY(0)}100%{transform:translateY(-58%)}}
+@keyframes env-out{to{opacity:0;transform:translateY(24px) scale(.96)}}
+@keyframes gj-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes fade-out{to{opacity:0}}
+@keyframes content-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes sheet-grow{from{clip-path:inset(calc(var(--E) * .0142) calc((100% - var(--E) * .86) / 2) calc(100% - var(--E) * .5875) calc((100% - var(--E) * .86) / 2))}to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:no-preference){
+.env-idle{animation:env-float 6s ease-in-out infinite}
+.is-opening .env-seal{animation:env-seal .55s ease forwards}
+.is-opening .env-flap{animation:env-flap .85s cubic-bezier(.5,0,.3,1) .4s forwards}
+.is-opening .env-card{animation:env-card .9s cubic-bezier(.2,.7,.2,1) 1.15s forwards}
+.fading .env-wrap{animation:env-out .9s ease .35s forwards}
+.fading .search-ui{animation:fade-out .4s ease forwards}
+.expand{animation:sheet-grow 1s cubic-bezier(.65,0,.35,1) both}
+.face{animation:fade-out .5s ease .2s both}
+.content-in{animation:content-in .8s cubic-bezier(.2,.7,.2,1) both}
+.content-in.late{animation-delay:1.05s}
+.in{animation:gj-in .9s cubic-bezier(.2,.7,.2,1) both}
+}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F1E8; color: #3B3F2C; font-family: 'Outfit', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.65; display: flex; flex-direction: column">
+
+  <header style="border-bottom: 1px solid #E3DFD3; background: #F5F1E8">
+    <div style="max-width: 1120px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+      <a href="site.dc.html" aria-label="Voltar ao site" style="display: flex"><img src="../../design-system/assets/monogram.svg" alt="" style="width: 38px; height: auto"></a>
+      <a href="site.dc.html" style="font-size: 12px; font-weight: 400; letter-spacing: 0.22em; text-decoration: none; color: #3B3F2C; padding: 12px 0">VOLTAR AO SITE</a>
+    </div>
+  </header>
+
+  <main style="flex: 1 0 auto; padding: clamp(40px, 8vw, 88px) 16px clamp(48px, 8vw, 96px); display: flex; flex-direction: column; align-items: center">
+
+    <sc-if value="{{showTitle}}" hint-placeholder-val="{{ true }}">
+      <div class="in" style="margin-bottom: clamp(24px, 4vw, 40px); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px">
+          <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.32em; color: #5C673C">CONFIRMAÇÃO DE PRESENÇA</span>
+          <h1 aria-label="Seu convite" style="margin: 0; font-weight: 400; display: flex; align-items: baseline; justify-content: center; color: #363F10"><span aria-hidden="true" style="font-family: 'Pinyon Script', cursive; font-size: clamp(60px, 8vw, 84px); line-height: 0.8">S</span><span aria-hidden="true" style="font-family: 'Cinzel', serif; font-size: clamp(28px, 4vw, 40px); letter-spacing: 0.06em">eu convite</span></h1>
+        </div>
+    </sc-if>
+
+    <div class="stage">
+      <sc-if value="{{showSearch}}" hint-placeholder-val="{{ true }}">
+        <div class="{{searchClass}}">
+          <div class="env-wrap {{envClass}}" aria-hidden="true">
+          <div class="env">
+            <div class="env-back"></div>
+            <div class="env-card">
+              <img src="../../design-system/assets/monogram.svg" alt="" style="width: 34px; height: auto">
+              <img src="../../design-system/assets/wordmark-stacked.svg" alt="" style="width: 44%; height: auto">
+              <span style="font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.24em; color: #363F10">13 · 03 · 2027</span>
+            </div>
+            <div class="env-side"></div>
+            <div class="env-side env-side-r"></div>
+            <div class="env-front"><img src="../../design-system/assets/ramo.svg" alt="" style="position: absolute; left: -24px; bottom: -18px; width: 42%; height: auto; opacity: 0.35; transform: scaleX(-1)"></div>
+            <div class="env-flap"></div>
+            <div class="env-seal"><img src="../../design-system/assets/monogram-cream.svg" alt="" style="width: 36px; height: auto"></div>
+          </div>
+        </div>
+          <div class="search-ui" style="width: 100%; display: flex; flex-direction: column; gap: 14px; text-align: left">
+          <label for="busca" style="font-size: 13px; font-weight: 400; letter-spacing: 0.08em">Seu nome completo ou WhatsApp</label>
+          <input id="busca" class="field" type="text" disabled="{{busy}}" autocomplete="name" placeholder="Como está no convite" value="{{query}}" onChange="{{onQuery}}">
+          <sc-if value="{{erroCurto}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 400; color: #9B2C2C">Digite pelo menos 3 letras.</span></sc-if>
+          <sc-if value="{{naoEncontrado}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 400; color: #9B2C2C">Não encontramos esse convite. Confira a grafia ou fale com a gente: [WHATSAPP DOS NOIVOS].</span></sc-if>
+          <button type="button" class="btn-p" onClick="{{buscar}}" disabled="{{busy}}" style="width: 100%">ENCONTRAR MEU CONVITE</button>
+          <span style="font-size: 14px; text-align: center">Responda até [DATA LIMITE].</span>
+          <span style="font-size: 13px; font-weight: 400; text-align: center; padding: 10px 14px; border: 1px dashed #BFC7A3; color: #5C673C">Para testar o design: “Ana” abre um convite novo · “Carlos” abre um convite já respondido · “Teste” não encontra.</span>
+        </div>
+      
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showForm}}" hint-placeholder-val="{{ false }}">
+        <div class="{{panelClass}}" style="position: {{panelPos}}; top: 0; left: 0; right: 0; z-index: 3; width: 100%; background: #FBF9F4; border: 1px solid #E3DFD3; box-shadow: 0 18px 40px rgba(54, 63, 16, 0.08); padding: clamp(28px, 6vw, 48px) clamp(20px, 5vw, 44px); box-sizing: border-box; overflow: hidden">
+          <sc-if value="{{showFace}}" hint-placeholder-val="{{ false }}"><div class="face" aria-hidden="true"><img src="../../design-system/assets/monogram.svg" alt="" style="width: 34px; height: auto"><img src="../../design-system/assets/wordmark-stacked.svg" alt="" style="width: 44%; height: auto"><span style="font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.24em; color: #363F10">13 · 03 · 2027</span></div></sc-if>
+          <div class="{{contentClass}}" style="position: relative; display: flex; flex-direction: column; gap: 22px">
+          <img src="../../design-system/assets/ramo.svg" alt="" aria-hidden="true" style="position: absolute; right: clamp(-124px, -9vw, -100px); top: clamp(-88px, -6vw, -68px); width: 230px; height: auto; opacity: 0.4">
+<div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+          <img src="../../design-system/assets/monogram.svg" alt="" aria-hidden="true" style="width: 48px; height: auto">
+          <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.28em; color: #5C673C">{{formOverline}}</span>
+          <h1 style="margin: 0; font-family: 'Cinzel', serif; font-weight: 400; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: 0.04em; color: #363F10">{{inviteName}}</h1>
+          <span style="font-size: 15px">{{seatsLabel}}</span>
+        </div>
+        <fieldset style="position: relative; border: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+          <legend style="font-size: 13px; font-weight: 400; letter-spacing: 0.08em; padding-bottom: 6px">Quem vem?</legend>
+          <sc-for list="{{members}}" as="m" hint-placeholder-count="2">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #E3DFD3">
+              <span style="font-size: 16px; font-weight: 400">{{m.name}}</span>
+              <div style="display: flex; gap: 8px">
+                <sc-if value="{{m.yes}}" hint-placeholder-val="{{ false }}"><button type="button" class="pill pill-on" aria-pressed="true" onClick="{{m.setYes}}">Vou, com alegria</button></sc-if>
+                <sc-if value="{{m.notYes}}" hint-placeholder-val="{{ true }}"><button type="button" class="pill" aria-pressed="false" onClick="{{m.setYes}}">Vou, com alegria</button></sc-if>
+                <sc-if value="{{m.no}}" hint-placeholder-val="{{ false }}"><button type="button" class="pill pill-no" aria-pressed="true" onClick="{{m.setNo}}">Não poderei</button></sc-if>
+                <sc-if value="{{m.notNo}}" hint-placeholder-val="{{ true }}"><button type="button" class="pill" aria-pressed="false" onClick="{{m.setNo}}">Não poderei</button></sc-if>
+              </div>
+            </div>
+          </sc-for>
+        </fieldset>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="restr" style="font-size: 13px; font-weight: 400; letter-spacing: 0.08em">Restrição alimentar <span style="font-weight: 300; color: #5C673C">(opcional)</span></label>
+          <input id="restr" class="field" type="text" placeholder="Ex.: vegetariano, sem glúten" value="{{restr}}" onChange="{{onRestr}}">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="msg" style="font-size: 13px; font-weight: 400; letter-spacing: 0.08em">Um recado para os noivos <span style="font-weight: 300; color: #5C673C">(opcional)</span></label>
+          <textarea id="msg" class="field" rows="3" value="{{msg}}" onChange="{{onMsg}}" style="height: auto; padding: 12px 14px; resize: vertical"></textarea>
+        </div>
+        <sc-if value="{{erroForm}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 14px; font-weight: 400; color: #9B2C2C">Responda para cada pessoa do convite antes de enviar.</span></sc-if>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center">
+          <button type="button" class="lnk" onClick="{{cancelar}}">{{cancelLabel}}</button>
+          <button type="button" class="btn-p" onClick="{{enviar}}">{{submitLabel}}</button>
+        </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showStatus}}" hint-placeholder-val="{{ false }}">
+        <div class="{{panelClass}}" style="position: {{panelPos}}; top: 0; left: 0; right: 0; z-index: 3; width: 100%; background: #FBF9F4; border: 1px solid #E3DFD3; box-shadow: 0 18px 40px rgba(54, 63, 16, 0.08); padding: clamp(28px, 6vw, 48px) clamp(20px, 5vw, 44px); box-sizing: border-box; overflow: hidden">
+          <sc-if value="{{showFace}}" hint-placeholder-val="{{ false }}"><div class="face" aria-hidden="true"><img src="../../design-system/assets/monogram.svg" alt="" style="width: 34px; height: auto"><img src="../../design-system/assets/wordmark-stacked.svg" alt="" style="width: 44%; height: auto"><span style="font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.24em; color: #363F10">13 · 03 · 2027</span></div></sc-if>
+          <div class="{{contentClass}}" style="position: relative; display: flex; flex-direction: column; gap: 22px">
+          <img src="../../design-system/assets/ramo.svg" alt="" aria-hidden="true" style="position: absolute; right: clamp(-124px, -9vw, -100px); top: clamp(-88px, -6vw, -68px); width: 230px; height: auto; opacity: 0.4">
+<div role="status" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+          <sc-if value="{{justSent}}" hint-placeholder-val="{{ false }}"><span style="font-family: 'Pinyon Script', cursive; font-size: 48px; line-height: 1; color: #363F10">Obrigado!</span></sc-if>
+          <sc-if value="{{notJustSent}}" hint-placeholder-val="{{ true }}"><img src="../../design-system/assets/monogram.svg" alt="" aria-hidden="true" style="width: 48px; height: auto"></sc-if>
+          <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.28em; color: #5C673C">SUA RESPOSTA</span>
+          <h1 style="margin: 0; font-family: 'Cinzel', serif; font-weight: 400; font-size: clamp(24px, 3.4vw, 30px); letter-spacing: 0.04em; color: #363F10">{{inviteName}}</h1>
+          <span style="font-size: 15px">{{statusSummary}}</span>
+        </div>
+        <div style="position: relative; display: flex; flex-direction: column">
+          <sc-for list="{{statusRows}}" as="r" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #E3DFD3">
+              <span style="font-size: 16px; font-weight: 400">{{r.name}}</span>
+              <sc-if value="{{r.going}}" hint-placeholder-val="{{ true }}"><span style="font-size: 11px; font-weight: 400; letter-spacing: 0.14em; padding: 5px 12px; border-radius: 999px; background: #E3E8D4; color: #4F6B3A">VAI</span></sc-if>
+              <sc-if value="{{r.notGoing}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 400; letter-spacing: 0.14em; padding: 5px 12px; border-radius: 999px; background: #EFE5E5; color: #7F6262">NÃO VAI</span></sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; font-size: 15px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 400; letter-spacing: 0.2em; color: #5C673C">RESTRIÇÃO</span><span>{{restrLabel}}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 400; letter-spacing: 0.2em; color: #5C673C">RECADO</span><span style="font-style: italic">{{msgLabel}}</span></div>
+        </div>
+        <span style="font-size: 14px; color: #5C673C">Respondido em {{answeredAt}}. Dá para alterar até [DATA LIMITE].</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px">
+          <button type="button" class="btn-p" onClick="{{irPresentes}}" style="flex: 1 1 220px">VER LISTA DE PRESENTES</button>
+          <button type="button" class="btn-s" onClick="{{alterar}}" style="flex: 1 1 180px">ALTERAR RESPOSTA</button>
+        </div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{showGifts}}" hint-placeholder-val="{{ false }}">
+      <div style="width: 100%; max-width: 1120px; display: flex; flex-direction: column; align-items: center; gap: 40px">
+        <div class="in" style="display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; max-width: 640px">
+          <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.32em; color: #5C673C">LISTA DE PRESENTES</span>
+          <h1 aria-label="Presentes" style="margin: 0; font-weight: 400; display: flex; align-items: baseline; justify-content: center; color: #363F10"><span aria-hidden="true" style="font-family: 'Pinyon Script', cursive; font-size: clamp(60px, 8vw, 84px); line-height: 0.8">P</span><span aria-hidden="true" style="font-family: 'Cinzel', serif; font-size: clamp(28px, 4vw, 40px); letter-spacing: 0.06em">resentes</span></h1>
+          <p style="margin: 0">{{giftsHello}} Sua presença é o nosso maior presente. Se quiser nos mimar, escolha uma das experiências abaixo — o valor chega por Pix.</p>
+          <button type="button" class="lnk" onClick="{{voltarResposta}}">Ver minha resposta</button>
+        </div>
+        <div style="width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 24px">
+          <sc-for list="{{gifts}}" as="g" hint-placeholder-count="6">
+            <article class="in" style="background: #FBF9F4; border: 1px solid #E3DFD3; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+              <div style="width: 100%; max-width: 200px; aspect-ratio: 5 / 6; border-radius: 999px 999px 0 0; background: #E3DFD3; display: flex; align-items: center; justify-content: center"><span style="font-size: 11px; font-weight: 400; letter-spacing: 0.22em; color: #5C673C">[IMAGEM]</span></div>
+              <h3 style="margin: 4px 0 0; font-family: 'Cinzel', serif; font-weight: 400; font-size: 19px; letter-spacing: 0.05em; color: #363F10">{{g.title}}</h3>
+              <span style="font-size: 16px; font-weight: 400">{{g.value}}</span>
+              <button type="button" class="btn-s" onClick="{{g.pick}}" style="width: 100%; margin-top: 6px">PRESENTEAR</button>
+            </article>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px">
+          <span style="font-size: 16px">Prefere escolher o valor?</span>
+          <button type="button" class="btn-p" onClick="{{pickLivre}}">PIX COM VALOR LIVRE</button>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+
+  <img src="../../design-system/assets/baia.svg" alt="" aria-hidden="true" loading="lazy" style="display: block; width: 100%; max-width: 1600px; height: auto; margin: 0 auto">
+
+  <sc-if value="{{hasGift}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 50; background: rgba(54, 63, 16, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div role="dialog" aria-modal="true" aria-labelledby="gift-title" style="position: relative; width: min(460px, 100%); max-height: calc(100vh - 32px); overflow: auto; box-sizing: border-box; background: #F5F1E8; padding: 36px 28px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+        <button type="button" aria-label="Fechar" onClick="{{fecharGift}}" style="position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: none; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="#363F10" stroke-width="1.5" fill="none"></path></svg></button>
+        <sc-if value="{{giftNotDone}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%">
+            <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.28em; color: #5C673C">PRESENTEAR VIA PIX</span>
+            <h3 id="gift-title" style="margin: 0; font-family: 'Cinzel', serif; font-weight: 400; font-size: 24px; letter-spacing: 0.05em; color: #363F10">{{gift.title}}</h3>
+            <span style="font-size: 18px; font-weight: 400">{{gift.value}}</span>
+            <div style="width: 180px; height: 180px; border: 1px solid #BFC7A3; background: #FBF9F4; display: flex; align-items: center; justify-content: center"><span style="font-size: 11px; font-weight: 400; letter-spacing: 0.22em; color: #5C673C">[QR CODE PIX]</span></div>
+            <div style="width: 100%; display: flex; flex-direction: column; gap: 6px; text-align: left">
+              <span style="font-size: 13px; font-weight: 400; letter-spacing: 0.08em">Pix copia e cola</span>
+              <div style="display: flex; gap: 8px">
+                <code style="flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 13px 12px; border: 1px solid #E3DFD3; background: #FBF9F4; font-size: 13px">[CÓDIGO PIX GERADO PARA ESTE VALOR]</code>
+                <button type="button" class="btn-s" onClick="{{copiar}}" style="height: 46px; padding: 0 16px; font-size: 12px">{{copyLabel}}</button>
+              </div>
+            </div>
+            <button type="button" class="btn-p" onClick="{{confirmarPix}}" style="width: 100%">JÁ FIZ O PIX</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{giftDone}}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 0">
+            <img src="../../design-system/assets/ramo.svg" alt="" aria-hidden="true" style="width: 120px; height: auto">
+            <span style="font-family: 'Pinyon Script', cursive; font-size: 44px; line-height: 1; color: #363F10">Muito obrigado!</span>
+            <p style="margin: 0">Seu carinho já faz parte da nossa história.</p>
+            <button type="button" class="btn-s" onClick="{{fecharGift}}" style="margin-top: 8px">FECHAR</button>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      step: 'busca', phase: 'idle', query: '', erroCurto: false, naoEncontrado: false,
+      invite: null, members: [], restr: '', msg: '', erroForm: false, answeredAt: '', justSent: false, editing: false,
+      gift: null, giftDone: false, copied: false
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.t1); clearTimeout(this.t2); }
+  renderVals() {
+    const s = this.state;
+    const titulo = (t) => t.trim().split(/\s+/).map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+    const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // dados de exemplo para o design
+    const lookup = (q) => {
+      const k = q.trim().toLowerCase();
+      if (k.indexOf('teste') === 0) return null;
+      if (k.indexOf('carlos') === 0) return {
+        name: 'Família Andrade', answered: true, answeredAt: '28/11/2026', restr: 'Lúcia: vegetariana', msg: 'Contem com a gente!',
+        members: [{ name: 'Carlos Andrade', going: true }, { name: 'Lúcia Andrade', going: true }, { name: 'Davi Andrade', going: false }]
+      };
+      return { name: 'Convite de ' + titulo(q), answered: false, answeredAt: '', restr: '', msg: '',
+        members: [{ name: titulo(q), going: null }, { name: '[Acompanhante do convite]', going: null }] };
+    };
+    const setMember = (i, v) => this.setState({ members: s.members.map((m, j) => (j === i ? { ...m, going: v } : m)), erroForm: false });
+    const vao = s.members.filter((m) => m.going === true).length;
+    const nomeCurto = s.invite ? (s.members[0] ? s.members[0].name.split(' ')[0] : '') : '';
+    const giftList = [
+      { id: 'g1', title: '[Jantar na lua de mel]', value: 'R$ [VALOR]' },
+      { id: 'g2', title: '[Passeio de barco]', value: 'R$ [VALOR]' },
+      { id: 'g3', title: '[Diária de hotel]', value: 'R$ [VALOR]' },
+      { id: 'g4', title: '[Utensílios da casa nova]', value: 'R$ [VALOR]' },
+      { id: 'g5', title: '[Plantas para a varanda]', value: 'R$ [VALOR]' },
+      { id: 'g6', title: '[Noite de vinhos]', value: 'R$ [VALOR]' }
+    ];
+    return {
+      showTitle: s.step !== 'gifts',
+      showSearch: s.step === 'busca' || s.phase === 'expanding',
+      searchClass: s.phase === 'expanding' ? 'search fading' : 'search',
+      envClass: (s.phase === 'opening' || s.phase === 'expanding') ? 'is-opening' : 'env-idle',
+      busy: s.phase === 'opening' || s.phase === 'expanding',
+      panelClass: s.phase === 'expanding' ? 'expand' : '',
+      panelPos: s.phase === 'expanding' ? 'absolute' : 'relative',
+      showFace: s.phase === 'expanding',
+      contentClass: s.phase === 'expanding' ? 'content-in late' : 'content-in',
+      query: s.query,
+      onQuery: (e) => this.setState({ query: e.target.value, erroCurto: false, naoEncontrado: false }),
+      erroCurto: s.erroCurto,
+      naoEncontrado: s.naoEncontrado,
+      buscar: () => {
+        if (s.phase === 'opening' || s.phase === 'expanding') return;
+        if (s.query.trim().length < 3) { this.setState({ erroCurto: true }); return; }
+        const inv = lookup(s.query);
+        if (!inv) { this.setState({ naoEncontrado: true }); return; }
+        const next = {
+          invite: inv, members: inv.members.map((m) => ({ ...m })), restr: inv.restr, msg: inv.msg,
+          answeredAt: inv.answeredAt, justSent: false, editing: false,
+          step: inv.answered ? 'status' : 'form'
+        };
+        if (reduce) { this.setState({ ...next, phase: 'done' }); return; }
+        this.setState({ phase: 'opening' });
+        // 1) selo, aba e cartão subindo  2) folha cresce por cima, envelope some, convite aparece
+        this.t1 = setTimeout(() => this.setState({ ...next, phase: 'expanding' }), 2100);
+        this.t2 = setTimeout(() => this.setState({ phase: 'done' }), 4000);
+      },
+      showForm: s.step === 'form',
+      formOverline: s.editing ? 'ALTERAR RESPOSTA' : 'VOCÊ FOI CONVIDADO',
+      inviteName: s.invite ? s.invite.name : '',
+      seatsLabel: s.members.length + (s.members.length === 1 ? ' lugar reservado' : ' lugares reservados') + ' para vocês',
+      members: s.members.map((m, i) => ({
+        name: m.name,
+        yes: m.going === true, notYes: m.going !== true,
+        no: m.going === false, notNo: m.going !== false,
+        setYes: () => setMember(i, true), setNo: () => setMember(i, false)
+      })),
+      restr: s.restr, onRestr: (e) => this.setState({ restr: e.target.value }),
+      msg: s.msg, onMsg: (e) => this.setState({ msg: e.target.value }),
+      erroForm: s.erroForm,
+      cancelLabel: s.editing ? 'Cancelar alteração' : 'Não é o meu convite',
+      cancelar: () => {
+        if (s.editing) this.setState({ step: 'status', editing: false, members: s.invite.members.map((m) => ({ ...m })), restr: s.invite.restr, msg: s.invite.msg, erroForm: false });
+        else this.setState({ step: 'busca', phase: 'idle', invite: null, erroForm: false });
+      },
+      submitLabel: s.editing ? 'SALVAR ALTERAÇÃO' : 'ENVIAR RESPOSTA',
+      enviar: () => {
+        if (s.members.some((m) => m.going === null)) { this.setState({ erroForm: true }); return; }
+        const inv = { ...s.invite, answered: true, members: s.members.map((m) => ({ ...m })), restr: s.restr, msg: s.msg };
+        this.setState({ invite: inv, step: 'status', justSent: true, editing: false, answeredAt: '02/12/2026' });
+      },
+      showStatus: s.step === 'status',
+      justSent: s.justSent, notJustSent: !s.justSent,
+      statusSummary: vao === 0 ? 'Vamos sentir sua falta — obrigado por avisar.' : (vao === 1 ? '1 pessoa confirmada. Até 13 de março!' : vao + ' pessoas confirmadas. Até 13 de março!'),
+      statusRows: s.members.map((m) => ({ name: m.name, going: m.going === true, notGoing: m.going !== true })),
+      restrLabel: s.restr || '—',
+      msgLabel: s.msg || '—',
+      answeredAt: s.answeredAt,
+      alterar: () => this.setState({ step: 'form', editing: true, justSent: false }),
+      irPresentes: () => this.setState({ step: 'gifts' }),
+      showGifts: s.step === 'gifts',
+      giftsHello: nomeCurto ? 'Obrigado por responder, ' + nomeCurto + '.' : '',
+      voltarResposta: () => this.setState({ step: 'status', justSent: false }),
+      gifts: giftList.map((g) => ({ ...g, pick: () => this.setState({ gift: g, giftDone: false, copied: false }) })),
+      pickLivre: () => this.setState({ gift: { id: 'livre', title: 'Pix com valor livre', value: 'Você escolhe o valor' }, giftDone: false, copied: false }),
+      hasGift: !!s.gift,
+      gift: s.gift || { title: '', value: '' },
+      giftDone: s.giftDone, giftNotDone: !s.giftDone,
+      copyLabel: s.copied ? 'COPIADO' : 'COPIAR',
+      copiar: () => { try { navigator.clipboard.writeText('[CODIGO PIX]'); } catch (e) {} this.setState({ copied: true }); },
+      confirmarPix: () => this.setState({ giftDone: true }),
+      fecharGift: () => this.setState({ gift: null, giftDone: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

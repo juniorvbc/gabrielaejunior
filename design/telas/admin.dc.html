@@ -1,0 +1,370 @@
+<!--
+  PROTÓTIPO DO CANVAS (Claude Design) — referência visual e de comportamento, NÃO é código de produção.
+  Formato .dc.html: {{valor}} = dado vindo de renderVals(); <sc-if>/<sc-for> = condicional/repetição;
+  o <script type="text/x-dc"> no fim tem a lógica de exemplo (estados, dados fictícios).
+  Links "X.dc.html" = outra página (ver design/README.md para as rotas). Imagens já apontam para o repositório.
+-->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Admin · Gabriela e Junior</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&amp;family=Outfit:wght@300;400;500&amp;family=Pinyon+Script&amp;display=swap">
+<style>
+body{margin:0;background:#F5F1E8}
+a{color:#5C673C}a:hover{color:#363F10}
+.btn-p{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border:none;border-radius:999px;background:#363F10;color:#F5F1E8;font-family:'Outfit',sans-serif;font-weight:400;font-size:12px;letter-spacing:.2em;text-decoration:none;cursor:pointer;transition:background .2s ease}
+.btn-p:hover{background:#5C673C;color:#F5F1E8}
+.btn-s{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border:1px solid #5C673C;border-radius:999px;background:transparent;color:#363F10;font-family:'Outfit',sans-serif;font-weight:400;font-size:12px;letter-spacing:.2em;text-decoration:none;cursor:pointer;transition:background .2s ease}
+.btn-s:hover{background:#E3E8D4;color:#363F10}
+.tab{height:44px;padding:0 4px;border:none;border-bottom:2px solid transparent;background:none;font-family:'Outfit',sans-serif;font-size:13px;font-weight:400;letter-spacing:.2em;color:#3B3F2C;cursor:pointer}
+.tab-on{border-bottom-color:#363F10;color:#363F10}
+.chip{height:36px;padding:0 14px;border-radius:999px;border:1px solid #BFC7A3;background:transparent;font-family:'Outfit',sans-serif;font-size:13px;font-weight:400;color:#363F10;cursor:pointer}
+.chip:hover{background:#E3E8D4}
+.chip-on{background:#363F10;border-color:#363F10;color:#F5F1E8}
+.chip-on:hover{background:#363F10}
+.row:hover{background:#F5F1E8}
+.lnk{background:none;border:none;padding:8px 0;font-family:'Outfit',sans-serif;font-size:14px;font-weight:400;color:#5C673C;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.btn-p:focus-visible,.btn-s:focus-visible,.tab:focus-visible,.chip:focus-visible,.lnk:focus-visible,a:focus-visible{outline:2px solid #8D414E;outline-offset:3px}
+@keyframes gj-slide{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:no-preference){.slide{animation:gj-slide .32s cubic-bezier(.2,.7,.2,1) both}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F1E8; color: #3B3F2C; font-family: 'Outfit', sans-serif; font-weight: 300; font-size: 15px; line-height: 1.55">
+
+  <sc-if value="{{notLogged}}" hint-placeholder-val="{{ false }}">
+    <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box">
+      <div style="width: min(400px, 100%); background: #FBF9F4; border: 1px solid #E3DFD3; padding: 40px 32px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center">
+        <img src="../../design-system/assets/monogram.svg" alt="" aria-hidden="true" style="width: 56px; height: auto">
+        <h1 style="margin: 0; font-family: 'Cinzel', serif; font-weight: 400; font-size: 24px; letter-spacing: 0.06em; color: #363F10">Painel dos noivos</h1>
+        <p style="margin: 0; font-size: 14px">Acesso restrito a Gabriela e Junior.</p>
+        <div style="width: 100%; display: flex; flex-direction: column; gap: 6px; text-align: left">
+          <label for="adm-email" style="font-size: 13px; font-weight: 400; letter-spacing: 0.08em">E-mail</label>
+          <input id="adm-email" type="email" autocomplete="email" style="height: 48px; box-sizing: border-box; padding: 0 14px; border: 1px solid #BFC7A3; border-radius: 4px; background: #F5F1E8; font-family: 'Outfit', sans-serif; font-size: 16px; color: #3B3F2C">
+        </div>
+        <button type="button" class="btn-p" onClick="{{login}}" style="width: 100%; height: 52px">ENVIAR LINK DE ACESSO</button>
+        <span style="font-size: 13px">Sem senha: o link chega no seu e-mail e vale por 15 minutos.</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{logged}}" hint-placeholder-val="{{ true }}">
+    <div>
+      <header style="background: #FBF9F4; border-bottom: 1px solid #E3DFD3">
+        <div style="max-width: 1280px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+          <div style="display: flex; align-items: center; gap: 14px">
+            <img src="../../design-system/assets/monogram.svg" alt="" aria-hidden="true" style="width: 36px; height: auto">
+            <span style="font-family: 'Cinzel', serif; font-size: 18px; letter-spacing: 0.08em; color: #363F10">Painel dos noivos</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 20px">
+            <span style="font-size: 13px; font-weight: 400; letter-spacing: 0.16em; color: #5C673C">FALTAM {{days}} DIAS</span>
+            <button type="button" class="lnk" onClick="{{logout}}">Sair</button>
+          </div>
+        </div>
+        <div style="max-width: 1280px; margin: 0 auto; padding: 0 24px; display: flex; gap: 28px" role="tablist" aria-label="Seções">
+          <sc-if value="{{tabConv}}" hint-placeholder-val="{{ true }}"><button type="button" role="tab" aria-selected="true" class="tab tab-on" onClick="{{goConv}}">CONVIDADOS</button><button type="button" role="tab" aria-selected="false" class="tab" onClick="{{goPres}}">PRESENTES</button></sc-if>
+          <sc-if value="{{tabPres}}" hint-placeholder-val="{{ false }}"><button type="button" role="tab" aria-selected="false" class="tab" onClick="{{goConv}}">CONVIDADOS</button><button type="button" role="tab" aria-selected="true" class="tab tab-on" onClick="{{goPres}}">PRESENTES</button></sc-if>
+        </div>
+      </header>
+
+      <main style="max-width: 1280px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 28px">
+        <div style="font-size: 13px; font-weight: 400; padding: 10px 14px; border: 1px dashed #BFC7A3; color: #5C673C">Dados de exemplo para o design — nomes e valores fictícios.</div>
+
+        <sc-if value="{{tabConv}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 28px">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px">
+              <div style="background: #363F10; color: #F5F1E8; padding: 20px 22px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.24em; color: #E3E8D4">CONFIRMADOS</span>
+                <span style="font-family: 'Cinzel', serif; font-size: 40px; line-height: 1.1">{{st.conf}}</span>
+                <span style="font-size: 13px; color: #E3E8D4">de {{st.total}} pessoas convidadas</span>
+              </div>
+              <div style="background: #FBF9F4; border: 1px solid #E3DFD3; padding: 20px 22px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.24em; color: #5C673C">AGUARDANDO</span>
+                <span style="font-family: 'Cinzel', serif; font-size: 40px; line-height: 1.1; color: #363F10">{{st.pend}}</span>
+                <span style="font-size: 13px">pessoas sem resposta</span>
+              </div>
+              <div style="background: #FBF9F4; border: 1px solid #E3DFD3; padding: 20px 22px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.24em; color: #5C673C">NÃO VÃO</span>
+                <span style="font-family: 'Cinzel', serif; font-size: 40px; line-height: 1.1; color: #363F10">{{st.rec}}</span>
+                <span style="font-size: 13px">pessoas</span>
+              </div>
+              <div style="background: #FBF9F4; border: 1px solid #E3DFD3; padding: 20px 22px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.24em; color: #5C673C">RESTRIÇÕES</span>
+                <span style="font-family: 'Cinzel', serif; font-size: 40px; line-height: 1.1; color: #363F10">{{st.restr}}</span>
+                <span style="font-size: 13px">convites com restrição alimentar</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 400"><span>Respostas recebidas</span><span>{{st.pct}}%</span></div>
+              <div style="height: 6px; background: #E3DFD3; border-radius: 999px; overflow: hidden"><div style="height: 100%; width: {{st.pctW}}; background: #5C673C; border-radius: 999px; transition: width .6s ease"></div></div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+                <label for="adm-busca" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Buscar convite</label>
+                <input id="adm-busca" type="search" placeholder="Buscar por nome" value="{{q}}" onChange="{{onQ}}" style="height: 40px; width: 240px; box-sizing: border-box; padding: 0 14px; border: 1px solid #BFC7A3; border-radius: 999px; background: #FBF9F4; font-family: 'Outfit', sans-serif; font-size: 15px; color: #3B3F2C">
+                <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+                  <sc-if value="{{f.on}}" hint-placeholder-val="{{ false }}"><button type="button" class="chip chip-on" aria-pressed="true" onClick="{{f.pick}}">{{f.label}}</button></sc-if>
+                  <sc-if value="{{f.off}}" hint-placeholder-val="{{ true }}"><button type="button" class="chip" aria-pressed="false" onClick="{{f.pick}}">{{f.label}}</button></sc-if>
+                </sc-for>
+              </div>
+              <div style="display: flex; gap: 10px">
+                <button type="button" class="btn-s">EXPORTAR CSV</button>
+                <button type="button" class="btn-p" onClick="{{novo}}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="#F5F1E8" stroke-width="1.5" fill="none"></path></svg>NOVO CONVITE</button>
+              </div>
+            </div>
+
+            <div style="overflow-x: auto; background: #FBF9F4; border: 1px solid #E3DFD3">
+              <div role="table" style="width: 100%; min-width: 860px; font-size: 14px">
+                <div role="rowgroup">
+                  <div role="row" style="display: grid; grid-template-columns: 1.8fr 0.8fr 1.2fr 0.7fr 1fr 1.1fr 1.3fr; align-items: center; text-align: left; font-size: 11px; font-weight: 400; letter-spacing: 0.2em; color: #5C673C">
+                    <div role="columnheader" style="padding: 14px 18px; font-weight: 400; border-bottom: 1px solid #E3DFD3">CONVITE</div>
+                    <div role="columnheader" style="padding: 14px 12px; font-weight: 400; border-bottom: 1px solid #E3DFD3">LADO</div>
+                    <div role="columnheader" style="padding: 14px 12px; font-weight: 400; border-bottom: 1px solid #E3DFD3">WHATSAPP</div>
+                    <div role="columnheader" style="padding: 14px 12px; font-weight: 400; border-bottom: 1px solid #E3DFD3">PESSOAS</div>
+                    <div role="columnheader" style="padding: 14px 12px; font-weight: 400; border-bottom: 1px solid #E3DFD3">STATUS</div>
+                    <div role="columnheader" style="padding: 14px 12px; font-weight: 400; border-bottom: 1px solid #E3DFD3">RESTRIÇÃO</div>
+                    <div role="columnheader" style="padding: 14px 18px; font-weight: 400; border-bottom: 1px solid #E3DFD3; text-align: right">AÇÕES</div>
+                  </div>
+                </div>
+                <div role="rowgroup">
+                  <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+                    <div role="row" class="row" style="display: grid; grid-template-columns: 1.8fr 0.8fr 1.2fr 0.7fr 1fr 1.1fr 1.3fr; align-items: center">
+                      <div role="cell" style="padding: 14px 18px; border-bottom: 1px solid #E3DFD3; font-weight: 400; color: #363F10">{{r.name}}</div>
+                      <div role="cell" style="padding: 14px 12px; border-bottom: 1px solid #E3DFD3">{{r.side}}</div>
+                      <div role="cell" style="padding: 14px 12px; border-bottom: 1px solid #E3DFD3; font-variant-numeric: tabular-nums">{{r.phone}}</div>
+                      <div role="cell" style="padding: 14px 12px; border-bottom: 1px solid #E3DFD3; font-variant-numeric: tabular-nums">{{r.ppl}}</div>
+                      <div role="cell" style="padding: 14px 12px; border-bottom: 1px solid #E3DFD3">
+                        <sc-if value="{{r.isConf}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 400; letter-spacing: 0.14em; padding: 5px 10px; border-radius: 999px; background: #E3E8D4; color: #4F6B3A">CONFIRMADO</span></sc-if>
+                        <sc-if value="{{r.isParc}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 400; letter-spacing: 0.14em; padding: 5px 10px; border-radius: 999px; background: #E3E8D4; color: #4F6B3A">PARCIAL</span></sc-if>
+                        <sc-if value="{{r.isPend}}" hint-placeholder-val="{{ true }}"><span style="font-size: 11px; font-weight: 400; letter-spacing: 0.14em; padding: 4px 10px; border-radius: 999px; border: 1px solid #BFC7A3; color: #5C673C">PENDENTE</span></sc-if>
+                        <sc-if value="{{r.isRec}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 400; letter-spacing: 0.14em; padding: 5px 10px; border-radius: 999px; background: #EFE5E5; color: #7F6262">NÃO VAI</span></sc-if>
+                      </div>
+                      <div role="cell" style="padding: 14px 12px; border-bottom: 1px solid #E3DFD3">{{r.restr}}</div>
+                      <div role="cell" style="padding: 8px 18px; border-bottom: 1px solid #E3DFD3; text-align: right; white-space: nowrap">
+                        <sc-if value="{{r.isPend}}" hint-placeholder-val="{{ false }}"><a href="https://wa.me/?text=Oi!%20Ainda%20n%C3%A3o%20recebemos%20sua%20confirma%C3%A7%C3%A3o%20para%20o%20casamento%20de%20Gabriela%20e%20Junior." target="_blank" rel="noopener" style="font-size: 14px; font-weight: 400; margin-right: 16px; text-underline-offset: 4px">Lembrar</a></sc-if>
+                        <button type="button" class="lnk" onClick="{{r.open}}">Detalhes</button>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 32px; text-align: center">Nenhum convite encontrado.</p></sc-if>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{tabPres}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 28px">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+              <div style="background: #363F10; color: #F5F1E8; padding: 20px 22px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.24em; color: #E3E8D4">ARRECADADO</span>
+                <span style="font-family: 'Cinzel', serif; font-size: 36px; line-height: 1.1">{{gs.total}}</span>
+                <span style="font-size: 13px; color: #E3E8D4">{{gs.count}} presentes</span>
+              </div>
+              <div style="background: #FBF9F4; border: 1px solid #E3DFD3; padding: 20px 22px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.24em; color: #5C673C">A CONFERIR NO EXTRATO</span>
+                <span style="font-family: 'Cinzel', serif; font-size: 36px; line-height: 1.1; color: #363F10">{{gs.pend}}</span>
+                <span style="font-size: 13px">avisos “já fiz o Pix” sem conferência</span>
+              </div>
+            </div>
+            <div style="overflow-x: auto; background: #FBF9F4; border: 1px solid #E3DFD3">
+              <div role="table" style="width: 100%; min-width: 820px; font-size: 14px">
+                <div role="rowgroup">
+                  <div role="row" style="display: grid; grid-template-columns: 1fr 1.4fr 1.6fr 0.9fr 2fr 1.4fr; align-items: center; text-align: left; font-size: 11px; letter-spacing: 0.2em; color: #5C673C">
+                    <div role="columnheader" style="padding: 14px 18px; font-weight: 400; border-bottom: 1px solid #E3DFD3">DATA</div>
+                    <div role="columnheader" style="padding: 14px 12px; font-weight: 400; border-bottom: 1px solid #E3DFD3">DE</div>
+                    <div role="columnheader" style="padding: 14px 12px; font-weight: 400; border-bottom: 1px solid #E3DFD3">PRESENTE</div>
+                    <div role="columnheader" style="padding: 14px 12px; font-weight: 400; border-bottom: 1px solid #E3DFD3">VALOR</div>
+                    <div role="columnheader" style="padding: 14px 12px; font-weight: 400; border-bottom: 1px solid #E3DFD3">RECADO</div>
+                    <div role="columnheader" style="padding: 14px 18px; font-weight: 400; border-bottom: 1px solid #E3DFD3; text-align: right">EXTRATO</div>
+                  </div>
+                </div>
+                <div role="rowgroup">
+                  <sc-for list="{{giftRows}}" as="g" hint-placeholder-count="5">
+                    <div role="row" class="row" style="display: grid; grid-template-columns: 1fr 1.4fr 1.6fr 0.9fr 2fr 1.4fr; align-items: center">
+                      <div role="cell" style="padding: 14px 18px; border-bottom: 1px solid #E3DFD3; font-variant-numeric: tabular-nums">{{g.date}}</div>
+                      <div role="cell" style="padding: 14px 12px; border-bottom: 1px solid #E3DFD3; font-weight: 400; color: #363F10">{{g.from}}</div>
+                      <div role="cell" style="padding: 14px 12px; border-bottom: 1px solid #E3DFD3">{{g.title}}</div>
+                      <div role="cell" style="padding: 14px 12px; border-bottom: 1px solid #E3DFD3; font-variant-numeric: tabular-nums">{{g.value}}</div>
+                      <div role="cell" style="padding: 14px 12px; border-bottom: 1px solid #E3DFD3; max-width: 280px; font-style: italic">{{g.note}}</div>
+                      <div role="cell" style="padding: 8px 18px; border-bottom: 1px solid #E3DFD3; text-align: right">
+                        <sc-if value="{{g.ok}}" hint-placeholder-val="{{ false }}"><button type="button" class="chip chip-on" aria-pressed="true" onClick="{{g.toggle}}">Conferido</button></sc-if>
+                        <sc-if value="{{g.notOk}}" hint-placeholder-val="{{ true }}"><button type="button" class="chip" aria-pressed="false" onClick="{{g.toggle}}">Marcar conferido</button></sc-if>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </main>
+
+      <sc-if value="{{hasPanel}}" hint-placeholder-val="{{ false }}">
+        <div style="position: fixed; inset: 0; z-index: 40; background: rgba(54, 63, 16, 0.35); display: flex; justify-content: flex-end">
+          <aside class="slide" role="dialog" aria-modal="true" aria-labelledby="panel-title" style="width: min(440px, 100%); height: 100%; overflow-y: auto; box-sizing: border-box; background: #FBF9F4; border-left: 1px solid #E3DFD3; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+            <div style="display: flex; justify-content: space-between; align-items: center">
+              <h2 id="panel-title" style="margin: 0; font-family: 'Cinzel', serif; font-weight: 400; font-size: 22px; letter-spacing: 0.05em; color: #363F10">{{panelTitle}}</h2>
+              <button type="button" aria-label="Fechar" onClick="{{fechar}}" style="width: 44px; height: 44px; border: none; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="#363F10" stroke-width="1.5" fill="none"></path></svg></button>
+            </div>
+
+            <sc-if value="{{panelDetail}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 18px">
+                <div style="display: flex; flex-direction: column; gap: 2px; font-size: 14px">
+                  <span>{{sel.side}} · {{sel.phone}}</span>
+                  <span>Respondido em {{sel.answered}}</span>
+                </div>
+                <div style="display: flex; flex-direction: column">
+                  <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.24em; color: #5C673C; padding-bottom: 6px">PESSOAS NO CONVITE</span>
+                  <sc-for list="{{sel.people}}" as="p" hint-placeholder-count="3">
+                    <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #E3DFD3"><span style="font-weight: 400">{{p.n}}</span><span style="font-size: 13px; color: #5C673C">{{p.s}}</span></div>
+                  </sc-for>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.24em; color: #5C673C">RESTRIÇÃO</span>
+                  <span>{{sel.restr}}</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.24em; color: #5C673C">RECADO</span>
+                  <span style="font-style: italic">{{sel.note}}</span>
+                </div>
+                <div style="display: flex; gap: 10px; padding-top: 8px">
+                  <button type="button" class="btn-s">EDITAR</button>
+                  <button type="button" class="btn-s">COPIAR LINK DO CONVITE</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{panelNew}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 16px">
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <label for="n-nome" style="font-size: 13px; font-weight: 400; letter-spacing: 0.08em">Nome do convite</label>
+                  <input id="n-nome" type="text" placeholder="Ex.: Família Souza" style="height: 48px; box-sizing: border-box; padding: 0 14px; border: 1px solid #BFC7A3; border-radius: 4px; background: #F5F1E8; font-family: 'Outfit', sans-serif; font-size: 16px; color: #3B3F2C">
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <label for="n-pessoas" style="font-size: 13px; font-weight: 400; letter-spacing: 0.08em">Pessoas (uma por linha)</label>
+                  <textarea id="n-pessoas" rows="4" style="box-sizing: border-box; padding: 12px 14px; border: 1px solid #BFC7A3; border-radius: 4px; background: #F5F1E8; font-family: 'Outfit', sans-serif; font-size: 16px; color: #3B3F2C; resize: vertical"></textarea>
+                </div>
+                <div style="display: flex; gap: 12px">
+                  <div style="flex: 1 1 0; display: flex; flex-direction: column; gap: 6px">
+                    <label for="n-tel" style="font-size: 13px; font-weight: 400; letter-spacing: 0.08em">WhatsApp</label>
+                    <input id="n-tel" type="tel" style="height: 48px; box-sizing: border-box; padding: 0 14px; border: 1px solid #BFC7A3; border-radius: 4px; background: #F5F1E8; font-family: 'Outfit', sans-serif; font-size: 16px; color: #3B3F2C">
+                  </div>
+                  <div style="flex: 1 1 0; display: flex; flex-direction: column; gap: 6px">
+                    <label for="n-lado" style="font-size: 13px; font-weight: 400; letter-spacing: 0.08em">Lado</label>
+                    <select id="n-lado" style="height: 48px; box-sizing: border-box; padding: 0 12px; border: 1px solid #BFC7A3; border-radius: 4px; background: #F5F1E8; font-family: 'Outfit', sans-serif; font-size: 16px; color: #3B3F2C"><option>Noiva</option><option>Noivo</option><option>Amigos</option><option>Trabalho</option></select>
+                  </div>
+                </div>
+                <button type="button" class="btn-p" onClick="{{fechar}}" style="height: 52px; margin-top: 8px">SALVAR CONVITE</button>
+                <span style="font-size: 13px">Também dá para importar uma planilha (CSV) com todos os convites de uma vez.</span>
+              </div>
+            </sc-if>
+          </aside>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      logged: false, tab: 'conv', filter: 'todos', q: '', panel: null, sel: null,
+      checked: { p1: true, p2: true, p3: false, p4: false, p5: false }
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const invites = [
+      { id: 'i1', name: 'Família Almeida', side: 'Noiva', phone: '(71) 9••••-••12', total: 4, conf: 4, status: 'conf', restr: '1 vegetariano', answered: '02/12/2026', note: 'Não vemos a hora!', people: ['Marcos Almeida', 'Lúcia Almeida', 'Davi Almeida', 'Sofia Almeida'] },
+      { id: 'i2', name: 'Carla Mendes', side: 'Noivo', phone: '(71) 9••••-••48', total: 2, conf: 2, status: 'conf', restr: '—', answered: '28/11/2026', note: '—', people: ['Carla Mendes', 'Bruno Mendes'] },
+      { id: 'i3', name: 'Família Rocha', side: 'Noiva', phone: '(11) 9••••-••03', total: 3, conf: 1, status: 'parc', restr: '—', answered: '05/12/2026', note: 'Os meninos estarão em prova, mas eu vou!', people: ['Helena Rocha', 'Caio Rocha', 'Íris Rocha'] },
+      { id: 'i4', name: 'Pedro Henrique Lima', side: 'Amigos', phone: '(71) 9••••-••77', total: 1, conf: 0, status: 'pend', restr: '—', answered: '—', note: '—', people: ['Pedro Henrique Lima'] },
+      { id: 'i5', name: 'Juliana Prado', side: 'Amigos', phone: '(21) 9••••-••90', total: 2, conf: 0, status: 'rec', restr: '—', answered: '30/11/2026', note: 'Estaremos fora do país, mas torcendo muito por vocês.', people: ['Juliana Prado', 'Tiago Prado'] },
+      { id: 'i6', name: 'Família Teixeira', side: 'Noivo', phone: '(71) 9••••-••31', total: 5, conf: 0, status: 'pend', restr: '—', answered: '—', note: '—', people: ['Rogério Teixeira', 'Ana Teixeira', 'Luan Teixeira', 'Mel Teixeira', 'Vó Dirce'] },
+      { id: 'i7', name: 'Rafael Costa', side: 'Trabalho', phone: '(71) 9••••-••65', total: 2, conf: 2, status: 'conf', restr: 'Sem glúten', answered: '01/12/2026', note: '—', people: ['Rafael Costa', 'Marina Costa'] },
+      { id: 'i8', name: 'Beatriz Nunes', side: 'Noiva', phone: '(75) 9••••-••19', total: 1, conf: 0, status: 'pend', restr: '—', answered: '—', note: '—', people: ['Beatriz Nunes'] }
+    ];
+    const sum = (arr, f) => arr.reduce((a, x) => a + f(x), 0);
+    const total = sum(invites, (i) => i.total);
+    const conf = sum(invites, (i) => i.conf);
+    const pend = sum(invites.filter((i) => i.status === 'pend'), (i) => i.total);
+    const rec = total - conf - pend;
+    const answered = total - pend;
+    const pct = Math.round((answered / total) * 100);
+    const filterDefs = [['todos', 'Todos'], ['conf', 'Confirmados'], ['pend', 'Pendentes'], ['rec', 'Não vão']];
+    const q = s.q.trim().toLowerCase();
+    const shown = invites.filter((i) => {
+      if (q && i.name.toLowerCase().indexOf(q) === -1) return false;
+      if (s.filter === 'todos') return true;
+      if (s.filter === 'conf') return i.status === 'conf' || i.status === 'parc';
+      return i.status === s.filter;
+    });
+    const statusLabel = (i, j) => {
+      if (i.status === 'pend') return 'Sem resposta';
+      return j < i.conf ? 'Vai' : 'Não vai';
+    };
+    const sel = s.sel ? {
+      side: s.sel.side, phone: s.sel.phone, answered: s.sel.answered, restr: s.sel.restr, note: s.sel.note,
+      people: s.sel.people.map((n, j) => ({ n: n, s: statusLabel(s.sel, j) }))
+    } : { side: '', phone: '', answered: '', restr: '', note: '', people: [] };
+    const gifts = [
+      { id: 'p1', date: '03/12/2026', from: 'Família Almeida', title: '[Jantar na lua de mel]', value: 350, note: 'Que seja inesquecível!' },
+      { id: 'p2', date: '02/12/2026', from: 'Rafael e Marina', title: 'Pix valor livre', value: 200, note: '—' },
+      { id: 'p3', date: '01/12/2026', from: 'Carla Mendes', title: '[Passeio de barco]', value: 280, note: 'Para verem a baía do mar!' },
+      { id: 'p4', date: '30/11/2026', from: 'Juliana Prado', title: '[Noite de vinhos]', value: 180, note: 'Brindem por nós.' },
+      { id: 'p5', date: '29/11/2026', from: 'Anônimo', title: '[Plantas para a varanda]', value: 120, note: '—' }
+    ];
+    const brl = (v) => 'R$ ' + v.toLocaleString('pt-BR');
+    const alvo = Date.parse('2027-03-13T16:00:00-03:00');
+    return {
+      notLogged: !s.logged, logged: s.logged,
+      login: () => this.setState({ logged: true }),
+      logout: () => this.setState({ logged: false, panel: null }),
+      days: Math.max(0, Math.floor((alvo - Date.now()) / 86400000)),
+      tabConv: s.tab === 'conv', tabPres: s.tab === 'pres',
+      goConv: () => this.setState({ tab: 'conv' }),
+      goPres: () => this.setState({ tab: 'pres', panel: null }),
+      st: { total: total, conf: conf, pend: pend, rec: rec, restr: invites.filter((i) => i.restr !== '—').length, pct: pct, pctW: pct + '%' },
+      q: s.q,
+      onQ: (e) => this.setState({ q: e.target.value }),
+      filters: filterDefs.map((f) => ({ label: f[1], on: s.filter === f[0], off: s.filter !== f[0], pick: () => this.setState({ filter: f[0] }) })),
+      rows: shown.map((i) => ({
+        name: i.name, side: i.side, phone: i.phone, restr: i.restr,
+        ppl: i.conf + ' / ' + i.total,
+        isConf: i.status === 'conf', isParc: i.status === 'parc', isPend: i.status === 'pend', isRec: i.status === 'rec',
+        open: () => this.setState({ panel: 'detail', sel: i })
+      })),
+      noRows: shown.length === 0,
+      novo: () => this.setState({ panel: 'new', sel: null }),
+      hasPanel: !!s.panel,
+      panelDetail: s.panel === 'detail',
+      panelNew: s.panel === 'new',
+      panelTitle: s.panel === 'new' ? 'Novo convite' : (s.sel ? s.sel.name : ''),
+      sel: sel,
+      fechar: () => this.setState({ panel: null }),
+      gs: {
+        total: brl(sum(gifts, (g) => g.value)),
+        count: gifts.length,
+        pend: gifts.filter((g) => !s.checked[g.id]).length
+      },
+      giftRows: gifts.map((g) => ({
+        date: g.date, from: g.from, title: g.title, value: brl(g.value), note: g.note,
+        ok: !!s.checked[g.id], notOk: !s.checked[g.id],
+        toggle: () => this.setState({ checked: { ...s.checked, [g.id]: !s.checked[g.id] } })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design system · Gabriela e Junior</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/monogram.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Outfit:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="gj.css">
+  <script src="js/reveal.js" defer></script>
+  <script src="js/countdown.js" defer></script>
+  <style>
+    /* estilos só desta página de documentação */
+    .doc-section { padding-block: var(--gj-space-8); border-bottom: var(--gj-border); }
+    .doc-head { display: flex; flex-direction: column; gap: var(--gj-space-2); margin-bottom: var(--gj-space-6); }
+    .doc-head h2 { font-size: var(--gj-text-h2); }
+    .doc-head p { max-width: 680px; }
+    .doc-label { font-size: 0.75rem; font-weight: 400; letter-spacing: 0.16em; color: var(--gj-olive-700); }
+    .doc-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8125rem; color: var(--gj-olive-900); background: var(--gj-surface); border: var(--gj-border); padding: 2px 6px; }
+    .doc-panel { padding: var(--gj-space-6); background: var(--gj-surface); border: var(--gj-border); }
+    .doc-swatch { display: flex; flex-direction: column; border: var(--gj-border); background: var(--gj-surface); }
+    .doc-swatch__color { height: 88px; border-bottom: var(--gj-border); }
+    .doc-swatch__info { padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; font-size: 0.8125rem; }
+    .doc-swatch__info strong { font-weight: 500; font-size: 0.9375rem; }
+    .doc-scale-row { display: flex; align-items: baseline; gap: var(--gj-space-5); padding-block: var(--gj-space-3); border-bottom: var(--gj-border); flex-wrap: wrap; }
+    .doc-scale-row > :first-child { width: 170px; flex: none; }
+    .doc-toc { display: flex; flex-wrap: wrap; gap: var(--gj-space-2) var(--gj-space-5); font-size: 0.875rem; }
+    .doc-hero { padding-block: var(--gj-space-9) var(--gj-space-7); display: flex; flex-direction: column; align-items: center; gap: var(--gj-space-5); text-align: center; }
+  </style>
+</head>
+<body>
+
+  <header class="gj-nav">
+    <div class="gj-nav__inner">
+      <a class="gj-nav__brand" href="#topo" aria-label="Início do design system"><img src="assets/monogram.svg" alt=""></a>
+      <nav class="gj-nav__links" aria-label="Seções do design system">
+        <a class="gj-nav__link" href="#cores">Cores</a>
+        <a class="gj-nav__link" href="#tipografia">Tipografia</a>
+        <a class="gj-nav__link" href="#componentes">Componentes</a>
+        <a class="gj-nav__link" href="#admin">Admin</a>
+      </nav>
+      <a class="gj-btn gj-btn--primary gj-btn--sm" href="#formulario">Confirmar presença</a>
+    </div>
+  </header>
+
+  <main id="topo">
+    <section class="doc-hero gj-container">
+      <span class="gj-overline gj-enter">Design system · v0.2</span>
+      <img class="gj-enter gj-delay-1" src="assets/monogram.svg" alt="" width="72">
+      <h1><img class="gj-draw" src="assets/wordmark.svg" alt="Gabriela e Junior" width="560"></h1>
+      <p class="gj-script gj-enter gj-delay-3">13 de março de 2027</p>
+      <p class="gj-prose gj-enter gj-delay-4">Base visual do site e do app do casamento. Tokens em <span class="doc-code">tokens.css</span>, componentes em <span class="doc-code">css/components.css</span>, tudo carregado por <span class="doc-code">gj.css</span>. Regras e decisões no <span class="doc-code">README.md</span>.</p>
+      <nav class="doc-toc" aria-label="Índice">
+        <a href="#marca">Marca</a><a href="#cores">Cores</a><a href="#tipografia">Tipografia</a><a href="#botoes">Botões</a><a href="#formulario">Formulário</a><a href="#cartoes">Cartões</a><a href="#molduras">Molduras</a><a href="#elementos">Elementos</a><a href="#contagem">Contagem</a><a href="#presentes">Presentes</a><a href="#admin">Admin</a><a href="#efeitos">Efeitos</a>
+      </nav>
+    </section>
+
+    <div class="gj-container">
+
+      <!-- ══ MARCA ══ -->
+      <section id="marca" class="doc-section">
+        <div class="doc-head"><span class="gj-overline">01</span><h2>Marca</h2><p>Logotipo e monograma entram sempre pelos SVGs de <span class="doc-code">assets/</span>, nunca reescritos com fonte.</p></div>
+        <div class="gj-grid" style="--gj-grid-min: 220px">
+          <figure class="gj-stack"><div class="doc-panel" style="display:grid;place-items:center;height:200px"><img src="assets/monogram.svg" alt="Monograma GJ" width="96"></div><figcaption class="gj-small">monogram.svg · mín. 32px</figcaption></figure>
+          <figure class="gj-stack"><div style="display:grid;place-items:center;height:200px;background:var(--gj-olive-900)"><img src="assets/monogram-cream.svg" alt="Monograma GJ em negativo" width="96"></div><figcaption class="gj-small">monogram-cream.svg · só sobre cor lisa</figcaption></figure>
+          <figure class="gj-stack"><div class="doc-panel" style="display:grid;place-items:center;height:200px"><img src="assets/wordmark.svg" alt="Gabriela e Junior, horizontal" width="260"></div><figcaption class="gj-small">wordmark.svg · mín. 200px</figcaption></figure>
+          <figure class="gj-stack"><div class="doc-panel" style="display:grid;place-items:center;height:200px"><img src="assets/wordmark-stacked.svg" alt="Gabriela e Junior, empilhado" width="170"></div><figcaption class="gj-small">wordmark-stacked.svg · mín. 140px</figcaption></figure>
+        </div>
+      </section>
+
+      <!-- ══ CORES ══ -->
+      <section id="cores" class="doc-section">
+        <div class="doc-head"><span class="gj-overline">02</span><h2>Cores</h2><p>Contraste medido sobre o papel (#F5F1E8). O verde original da marca (#6D794A) tem 4,15:1 e só vale para texto de 24px ou mais.</p></div>
+        <div class="gj-grid" style="--gj-grid-min: 180px; --gj-grid-gap: 16px">
+          <div class="doc-swatch"><div class="doc-swatch__color" style="background:var(--gj-paper)"></div><div class="doc-swatch__info"><strong>--gj-paper</strong>#F5F1E8 · fundo</div></div>
+          <div class="doc-swatch"><div class="doc-swatch__color" style="background:var(--gj-paper-light)"></div><div class="doc-swatch__info"><strong>--gj-paper-light</strong>#FBF9F4 · cartões</div></div>
+          <div class="doc-swatch"><div class="doc-swatch__color" style="background:var(--gj-line)"></div><div class="doc-swatch__info"><strong>--gj-line</strong>#E3DFD3 · bordas</div></div>
+          <div class="doc-swatch"><div class="doc-swatch__color" style="background:var(--gj-ink)"></div><div class="doc-swatch__info"><strong>--gj-ink</strong>#3B3F2C · texto · 9,6</div></div>
+          <div class="doc-swatch"><div class="doc-swatch__color" style="background:var(--gj-olive-900)"></div><div class="doc-swatch__info"><strong>--gj-olive-900</strong>#363F10 · títulos, ação · 9,9</div></div>
+          <div class="doc-swatch"><div class="doc-swatch__color" style="background:var(--gj-olive-700)"></div><div class="doc-swatch__info"><strong>--gj-olive-700</strong>#5C673C · links · 5,4</div></div>
+          <div class="doc-swatch"><div class="doc-swatch__color" style="background:var(--gj-olive-500)"></div><div class="doc-swatch__info"><strong>--gj-olive-500</strong>#6D794A · marca · 4,15 ⚠</div></div>
+          <div class="doc-swatch"><div class="doc-swatch__color" style="background:var(--gj-sage-300)"></div><div class="doc-swatch__info"><strong>--gj-sage-300</strong>#BFC7A3 · fios · nunca texto</div></div>
+          <div class="doc-swatch"><div class="doc-swatch__color" style="background:var(--gj-wine)"></div><div class="doc-swatch__info"><strong>--gj-wine</strong>#8D414E · acento, foco · 6,2</div></div>
+          <div class="doc-swatch"><div class="doc-swatch__color" style="background:var(--gj-rose)"></div><div class="doc-swatch__info"><strong>--gj-rose</strong>#9D7575 · só decoração</div></div>
+          <div class="doc-swatch"><div class="doc-swatch__color" style="background:var(--gj-success)"></div><div class="doc-swatch__info"><strong>--gj-success</strong>#4F6B3A · 5,3</div></div>
+          <div class="doc-swatch"><div class="doc-swatch__color" style="background:var(--gj-error)"></div><div class="doc-swatch__info"><strong>--gj-error</strong>#9B2C2C · 6,7</div></div>
+        </div>
+      </section>
+
+      <!-- ══ TIPOGRAFIA ══ -->
+      <section id="tipografia" class="doc-section">
+        <div class="doc-head"><span class="gj-overline">03</span><h2>Tipografia</h2><p>Cinzel (no lugar de Trajan Pro), Outfit (Qanelas Light) e Pinyon Script (Adoretta). Os tamanhos são fluidos entre 360px e 1280px.</p></div>
+        <div>
+          <div class="doc-scale-row"><span class="doc-label">.gj-display · 44→72</span><span class="gj-display">Gabriela</span></div>
+          <div class="doc-scale-row"><span class="doc-label">h1 .gj-h1 · 32→48</span><span class="gj-h1" style="font-family:var(--gj-font-display);color:var(--gj-heading);letter-spacing:var(--gj-tracking-heading)">Nossa história</span></div>
+          <div class="doc-scale-row"><span class="doc-label">h2 .gj-h2 · 26→32</span><span class="gj-h2" style="font-family:var(--gj-font-display);color:var(--gj-heading);letter-spacing:var(--gj-tracking-heading)">Cerimônia e recepção</span></div>
+          <div class="doc-scale-row"><span class="doc-label">h3 .gj-h3 · 20→22</span><span class="gj-h3" style="font-family:var(--gj-font-display);color:var(--gj-heading)">Casa Baluarte</span></div>
+          <div class="doc-scale-row"><span class="doc-label">.gj-script · 36→48</span><span class="gj-script">vamos nos casar</span></div>
+          <div class="doc-scale-row"><span class="doc-label">.gj-overline · 12</span><span class="gj-overline">Sábado · 16h · Salvador</span></div>
+          <div class="doc-scale-row"><span class="doc-label">.gj-lead · 17→20</span><span class="gj-lead">Texto de abertura de seção, um pouco maior que o corpo.</span></div>
+          <div class="doc-scale-row"><span class="doc-label">body · 17</span><span>Ladeira do Baluarte, 20 — Santo Antônio Além do Carmo, Salvador.</span></div>
+          <div class="doc-scale-row"><span class="doc-label">.gj-small · 14</span><span class="gj-small">Confirme sua presença até [DATA LIMITE].</span></div>
+        </div>
+      </section>
+
+      <div id="componentes"></div>
+
+      <!-- ══ BOTÕES ══ -->
+      <section id="botoes" class="doc-section">
+        <div class="doc-head"><span class="gj-overline">04</span><h2>Botões</h2><p>Altura 52px, pílula. Ação é sempre oliva profundo. <span class="doc-code">.gj-btn--sm</span> tem 44px, o mínimo para toque.</p></div>
+        <div class="gj-stack" style="--gj-stack-gap: 20px">
+          <div class="gj-cluster">
+            <button class="gj-btn gj-btn--primary" type="button">Confirmar presença</button>
+            <button class="gj-btn gj-btn--secondary" type="button">Lista de presentes</button>
+            <a href="#botoes">Ver no mapa</a>
+            <button class="gj-link-btn" type="button">Alterar resposta</button>
+          </div>
+          <div class="gj-cluster">
+            <button class="gj-btn gj-btn--primary gj-btn--sm" type="button">Pequeno</button>
+            <button class="gj-btn gj-btn--primary" type="button" disabled>Enviando…</button>
+            <button class="gj-icon-btn" type="button" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
+          </div>
+          <div class="gj-cluster" style="background:var(--gj-olive-900);padding:24px">
+            <button class="gj-btn gj-btn--light" type="button">Em fundo escuro</button>
+          </div>
+          <p class="gj-notice">Não replicar os botões sálvia com texto branco do e-convite: contraste ≈ 1,7:1.</p>
+        </div>
+      </section>
+
+      <!-- ══ FORMULÁRIO ══ -->
+      <section id="formulario" class="doc-section">
+        <div class="doc-head"><span class="gj-overline">05</span><h2>Formulário · confirmação de presença</h2><p>Rótulo sempre acima do campo, fonte ≥16px nos campos. As pílulas de escolha são rádios de verdade por baixo, então funcionam pelo teclado.</p></div>
+        <form class="doc-panel gj-stack" style="--gj-stack-gap: 18px; max-width: 560px" onsubmit="return false">
+          <div class="gj-field">
+            <label class="gj-label" for="f-busca">Seu nome completo</label>
+            <input class="gj-input" id="f-busca" type="text" autocomplete="name" placeholder="Como está no convite">
+          </div>
+          <fieldset class="gj-fieldset">
+            <legend class="gj-label">Quem vem?</legend>
+            <div class="gj-person">
+              <span class="gj-person__name">Maria Souza</span>
+              <div class="gj-cluster" style="--gj-cluster-gap: 8px">
+                <label class="gj-choice"><input type="radio" name="p1" checked><span>Vou, com alegria</span></label>
+                <label class="gj-choice gj-choice--decline"><input type="radio" name="p1"><span>Não poderei</span></label>
+              </div>
+            </div>
+            <div class="gj-person">
+              <span class="gj-person__name">João Souza</span>
+              <div class="gj-cluster" style="--gj-cluster-gap: 8px">
+                <label class="gj-choice"><input type="radio" name="p2"><span>Vou, com alegria</span></label>
+                <label class="gj-choice gj-choice--decline"><input type="radio" name="p2" checked><span>Não poderei</span></label>
+              </div>
+            </div>
+          </fieldset>
+          <div class="gj-field">
+            <label class="gj-label" for="f-tel">WhatsApp</label>
+            <input class="gj-input" id="f-tel" type="tel" value="71 9" aria-invalid="true" aria-describedby="f-tel-erro">
+            <span class="gj-error" id="f-tel-erro">Confira o número — faltam dígitos.</span>
+          </div>
+          <div class="gj-field">
+            <label class="gj-label" for="f-lado">Lado</label>
+            <select class="gj-select" id="f-lado"><option>Noiva</option><option>Noivo</option><option>Amigos</option></select>
+          </div>
+          <div class="gj-field">
+            <label class="gj-label" for="f-msg">Um recado para os noivos <span class="gj-label__optional">(opcional)</span></label>
+            <textarea class="gj-textarea" id="f-msg" rows="3"></textarea>
+          </div>
+          <button class="gj-btn gj-btn--primary gj-btn--block" type="submit">Enviar resposta</button>
+        </form>
+      </section>
+
+      <!-- ══ CARTÕES ══ -->
+      <section id="cartoes" class="doc-section">
+        <div class="doc-head"><span class="gj-overline">06</span><h2>Cartões</h2></div>
+        <div class="gj-grid">
+          <article class="gj-card gj-card--center gj-card--paper gj-reveal">
+            <span class="gj-event__time">16h</span>
+            <h3 class="gj-h3">Cerimônia</h3>
+            <p>Pedimos que cheguem com 30 minutos de antecedência.</p>
+          </article>
+          <article class="gj-card">
+            <img class="gj-card__sprig" src="assets/ramo.svg" alt="" aria-hidden="true">
+            <span class="gj-overline">Sábado · 16h</span>
+            <h3 class="gj-h3">Casa Baluarte</h3>
+            <p>Ladeira do Baluarte, 20 · Santo Antônio Além do Carmo · Salvador, BA</p>
+            <div class="gj-cluster"><a href="#cartoes">Como chegar</a><a href="#cartoes">Salvar na agenda</a></div>
+          </article>
+          <article class="gj-card gj-card--dark gj-card--center">
+            <img src="assets/monogram-cream.svg" alt="" aria-hidden="true" width="40">
+            <h3 class="gj-h3">Traje</h3>
+            <p>[DRESS CODE]</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ══ MOLDURAS ══ -->
+      <section id="molduras" class="doc-section">
+        <div class="doc-head"><span class="gj-overline">07</span><h2>Molduras de foto</h2><p>As formas dos impressos viram molduras. Enquanto a foto não chega, use <span class="doc-code">.gj-placeholder</span> com <span class="doc-code">data-label</span>.</p></div>
+        <div class="gj-grid" style="--gj-grid-min: 180px; align-items: end">
+          <figure class="gj-stack"><div class="gj-frame gj-frame--arch gj-placeholder" data-label="Arco"></div><figcaption class="gj-small">.gj-frame--arch</figcaption></figure>
+          <figure class="gj-stack"><div class="gj-frame gj-frame--oval gj-placeholder" data-label="Oval"></div><figcaption class="gj-small">.gj-frame--oval</figcaption></figure>
+          <figure class="gj-stack"><div class="gj-frame gj-frame--pebble gj-placeholder" style="--gj-frame-ratio: 1 / 1" data-label="Seixo"></div><figcaption class="gj-small">.gj-frame--pebble</figcaption></figure>
+          <figure class="gj-stack"><div class="gj-frame gj-placeholder" style="--gj-frame-ratio: 3 / 4" data-label="Reto"></div><figcaption class="gj-small">.gj-frame</figcaption></figure>
+        </div>
+      </section>
+
+      <!-- ══ ELEMENTOS ══ -->
+      <section id="elementos" class="doc-section">
+        <div class="doc-head"><span class="gj-overline">08</span><h2>Elementos</h2></div>
+        <div class="gj-stack" style="--gj-stack-gap: 40px; align-items: center">
+          <h2 class="gj-capital" aria-label="Nossa história"><span aria-hidden="true">N</span><span aria-hidden="true">ossa história</span></h2>
+          <div class="gj-divider"><img src="assets/monogram.svg" alt="" aria-hidden="true"></div>
+          <div class="gj-divider"><span class="gj-divider__text">13 · 03 · 2027 — O SIM</span></div>
+          <img class="gj-bay" src="assets/baia.svg" alt="" aria-hidden="true" loading="lazy">
+        </div>
+      </section>
+
+      <!-- ══ CONTAGEM ══ -->
+      <section id="contagem" class="doc-section">
+        <div class="doc-head"><span class="gj-overline">09</span><h2>Contagem regressiva</h2><p>Comportamento em <span class="doc-code">js/countdown.js</span>, configurado por <span class="doc-code">data-gj-countdown</span>.</p></div>
+        <div class="gj-countdown" data-gj-countdown="2027-03-13T16:00:00-03:00" role="timer" aria-label="Contagem regressiva para o casamento" style="max-width: 520px; margin-inline: auto">
+          <span class="gj-countdown__lead">faltam</span>
+          <div class="gj-countdown__units">
+            <div class="gj-countdown__unit"><span class="gj-countdown__value" data-unit="days">0</span><span class="gj-countdown__label">dias</span></div>
+            <div class="gj-countdown__unit"><span class="gj-countdown__value" data-unit="hours">00</span><span class="gj-countdown__label">horas</span></div>
+            <div class="gj-countdown__unit"><span class="gj-countdown__value" data-unit="minutes">00</span><span class="gj-countdown__label">min</span></div>
+            <div class="gj-countdown__unit"><span class="gj-countdown__value" data-unit="seconds">00</span><span class="gj-countdown__label">seg</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PRESENTES ══ -->
+      <section id="presentes" class="doc-section">
+        <div class="doc-head"><span class="gj-overline">10</span><h2>Presentes</h2><p>Item da lista e o diálogo do Pix, com <span class="doc-code">&lt;dialog&gt;</span> nativo: o foco fica preso dentro dele e a tecla Esc fecha.</p></div>
+        <div class="gj-grid" style="--gj-grid-min: 240px">
+          <article class="gj-card gj-gift">
+            <div class="gj-frame gj-frame--arch gj-placeholder" data-label="Imagem"></div>
+            <h3 class="gj-gift__title">[Jantar na lua de mel]</h3>
+            <span class="gj-gift__value">R$ [VALOR]</span>
+            <button class="gj-btn gj-btn--secondary gj-btn--block" type="button" onclick="document.getElementById('dlg-pix').showModal()">Presentear</button>
+          </article>
+        </div>
+        <dialog class="gj-dialog" id="dlg-pix" aria-labelledby="dlg-pix-title">
+          <button class="gj-icon-btn gj-dialog__close" type="button" aria-label="Fechar" onclick="this.closest('dialog').close()"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
+          <div class="gj-stack gj-center" style="align-items: center">
+            <span class="gj-overline">Presentear via Pix</span>
+            <h3 id="dlg-pix-title" class="gj-h3">[Jantar na lua de mel]</h3>
+            <div class="gj-frame gj-frame--outline gj-placeholder" style="width:180px;--gj-frame-ratio:1/1" data-label="QR code Pix"></div>
+            <div class="gj-field" style="width:100%;text-align:left">
+              <span class="gj-label">Pix copia e cola</span>
+              <div class="gj-copy"><code class="gj-copy__code">[CÓDIGO PIX]</code><button class="gj-btn gj-btn--secondary gj-btn--sm" type="button">Copiar</button></div>
+            </div>
+            <button class="gj-btn gj-btn--primary gj-btn--block" type="button" onclick="this.closest('dialog').close()">Já fiz o Pix</button>
+          </div>
+        </dialog>
+      </section>
+
+      <!-- ══ ADMIN ══ -->
+      <section id="admin" class="doc-section">
+        <div class="doc-head"><span class="gj-overline">11</span><h2>Admin</h2><p>Mesma identidade, mais densa. Os nomes abaixo são fictícios.</p></div>
+        <div class="gj-stack" style="--gj-stack-gap: 24px">
+          <div class="gj-tabs" role="tablist" aria-label="Seções do painel">
+            <button class="gj-tab" role="tab" aria-selected="true" type="button">Convidados</button>
+            <button class="gj-tab" role="tab" aria-selected="false" type="button">Presentes</button>
+          </div>
+          <div class="gj-grid" style="--gj-grid-min: 180px; --gj-grid-gap: 16px">
+            <div class="gj-stat gj-stat--dark"><span class="gj-stat__label">Confirmados</span><span class="gj-stat__value">9</span><span class="gj-stat__note">de 20 pessoas</span></div>
+            <div class="gj-stat"><span class="gj-stat__label">Aguardando</span><span class="gj-stat__value">7</span><span class="gj-stat__note">sem resposta</span></div>
+            <div class="gj-stat"><span class="gj-stat__label">Não vão</span><span class="gj-stat__value">4</span><span class="gj-stat__note">pessoas</span></div>
+          </div>
+          <div class="gj-stack" style="--gj-stack-gap: 8px">
+            <div class="gj-small" style="display:flex;justify-content:space-between"><span>Respostas recebidas</span><span>65%</span></div>
+            <div class="gj-progress" role="progressbar" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100" aria-label="Respostas recebidas"><span style="--value: 65%"></span></div>
+          </div>
+          <div class="gj-cluster">
+            <button class="gj-chip" type="button" aria-pressed="true">Todos</button>
+            <button class="gj-chip" type="button" aria-pressed="false">Confirmados</button>
+            <button class="gj-chip" type="button" aria-pressed="false">Pendentes</button>
+            <button class="gj-chip" type="button" aria-pressed="false">Não vão</button>
+          </div>
+          <div class="gj-table-wrap">
+            <table class="gj-table">
+              <thead><tr><th scope="col">Convite</th><th scope="col">Lado</th><th scope="col">Pessoas</th><th scope="col">Status</th><th scope="col">Restrição</th><th scope="col"><span class="gj-sr-only">Ações</span></th></tr></thead>
+              <tbody>
+                <tr><td>Família Almeida</td><td>Noiva</td><td class="gj-num">4 / 4</td><td><span class="gj-badge gj-badge--success">Confirmado</span></td><td>1 vegetariano</td><td><button class="gj-link-btn" type="button">Detalhes</button></td></tr>
+                <tr><td>Pedro Henrique Lima</td><td>Amigos</td><td class="gj-num">0 / 1</td><td><span class="gj-badge gj-badge--pending">Pendente</span></td><td>—</td><td><button class="gj-link-btn" type="button">Detalhes</button></td></tr>
+                <tr><td>Juliana Prado</td><td>Amigos</td><td class="gj-num">0 / 2</td><td><span class="gj-badge gj-badge--declined">Não vai</span></td><td>—</td><td><button class="gj-link-btn" type="button">Detalhes</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="gj-notice">Dados de exemplo para o design — nomes fictícios.</p>
+        </div>
+      </section>
+
+      <!-- ══ EFEITOS ══ -->
+      <section id="efeitos" class="doc-section">
+        <div class="doc-head"><span class="gj-overline">12</span><h2>Efeitos</h2><p>São quatro, de propósito, e todos são desligados para quem pediu ao sistema para reduzir animações (<span class="doc-code">prefers-reduced-motion</span>).</p></div>
+        <div class="gj-grid" style="--gj-grid-min: 240px">
+          <div class="gj-card gj-reveal"><h3 class="gj-h3">.gj-enter</h3><p>Entrada suave da capa. Escalone com <span class="doc-code">.gj-delay-1…4</span>.</p></div>
+          <div class="gj-card gj-reveal"><h3 class="gj-h3">.gj-draw</h3><p>O logotipo aparece como se estivesse sendo escrito. Usar uma vez só, na capa.</p></div>
+          <div class="gj-card gj-reveal"><h3 class="gj-h3">.gj-reveal</h3><p>Surge ao rolar a página (precisa de <span class="doc-code">js/reveal.js</span>). Sem JavaScript, nada fica escondido.</p></div>
+          <div class="gj-card gj-reveal"><h3 class="gj-h3">Zoom nas fotos</h3><p><span class="doc-code">.gj-frame</span> aproxima 2% ao passar o mouse. Só em telas com mouse.</p></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="gj-center" style="padding-top: var(--gj-space-8)">
+    <img src="assets/wordmark-stacked.svg" alt="Gabriela e Junior" width="180" style="margin-inline:auto">
+    <p class="gj-overline" style="margin-top: var(--gj-space-4)">Identidade visual · Santa Criadeira</p>
+    <img class="gj-bay" src="assets/baia.svg" alt="" aria-hidden="true" loading="lazy" style="margin-top: var(--gj-space-5)">
+  </footer>
+</body>
+</html>

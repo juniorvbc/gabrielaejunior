@@ -1,0 +1,110 @@
+<!--
+  PROTÓTIPO DO CANVAS (Claude Design) — referência visual e de comportamento, NÃO é código de produção.
+  Formato .dc.html: {{valor}} = dado vindo de renderVals(); <sc-if>/<sc-for> = condicional/repetição;
+  o <script type="text/x-dc"> no fim tem a lógica de exemplo (estados, dados fictícios).
+  Links "X.dc.html" = outra página (ver design/README.md para as rotas). Imagens já apontam para o repositório.
+-->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Padrinhos · Gabriela e Junior</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&amp;family=Outfit:wght@300;400;500&amp;family=Pinyon+Script&amp;display=swap">
+<style>
+body{margin:0;background:#F5F1E8}
+a{color:#5C673C}a:hover{color:#363F10}
+.btn-light{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 28px;border-radius:999px;background:#F5F1E8;color:#363F10;font-family:'Outfit',sans-serif;font-weight:400;font-size:13px;letter-spacing:.24em;text-decoration:none;transition:background .24s ease}
+.btn-light:hover{background:#BFC7A3;color:#363F10}
+.btn-light:focus-visible,a:focus-visible{outline:2px solid #8D414E;outline-offset:3px}
+.sw{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.sw:hover{transform:translateY(-4px)}
+@keyframes gj-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+.in{animation:gj-in .9s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.15s}.d2{animation-delay:.3s}
+}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F1E8; color: #3B3F2C; font-family: 'Outfit', sans-serif; font-weight: 300; font-size: 17px; line-height: 1.65">
+
+  <header style="border-bottom: 1px solid #E3DFD3">
+    <div style="max-width: 1120px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+      <a href="site.dc.html" aria-label="Voltar ao site" style="display: flex"><img src="../../design-system/assets/monogram.svg" alt="" style="width: 38px; height: auto"></a>
+      <a href="site.dc.html" style="font-size: 12px; font-weight: 400; letter-spacing: 0.22em; text-decoration: none; color: #3B3F2C; padding: 12px 0">VOLTAR AO SITE</a>
+    </div>
+  </header>
+
+  <main>
+    <section style="position: relative; overflow: hidden; padding: clamp(56px, 9vw, 112px) 16px clamp(40px, 6vw, 72px)">
+      <img src="../../design-system/assets/ramo.svg" alt="" aria-hidden="true" style="position: absolute; right: -110px; top: -30px; width: 340px; height: auto; opacity: 0.35">
+      <img src="../../design-system/assets/ramo.svg" alt="" aria-hidden="true" style="position: absolute; left: -120px; bottom: -60px; width: 300px; height: auto; opacity: 0.25; transform: scaleX(-1) rotate(12deg)">
+      <div style="position: relative; max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center">
+        <span class="in" style="font-size: 12px; font-weight: 400; letter-spacing: 0.32em; color: #5C673C">MANUAL DOS PADRINHOS</span>
+        <h1 class="in d1" aria-label="Queridos padrinhos" style="margin: 0; font-weight: 400; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; color: #363F10"><span aria-hidden="true" style="font-family: 'Pinyon Script', cursive; font-size: clamp(60px, 8vw, 88px); line-height: 0.8">Q</span><span aria-hidden="true" style="font-family: 'Cinzel', serif; font-size: clamp(26px, 3.6vw, 40px); letter-spacing: 0.05em">ueridos padrinhos</span></h1>
+        <p class="in d2" style="margin: 0; font-size: clamp(17px, 2vw, 19px); line-height: 1.7">Vocês acompanharam a nossa história e queremos vocês ao nosso lado no altar. Aqui estão as orientações para o grande dia — com carinho e sem complicação.</p>
+        <div class="in d2" style="display: flex; align-items: center; gap: 16px; margin-top: 6px"><span style="width: 48px; height: 1px; background: #BFC7A3"></span><span style="font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 0.22em; color: #363F10">13 · 03 · 2027 — CASA BALUARTE</span><span style="width: 48px; height: 1px; background: #BFC7A3"></span></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-padrinhos" style="padding: 0 16px clamp(56px, 8vw, 96px)">
+      <div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; background: #FBF9F4; border: 1px solid #E3DFD3">
+        <div style="flex: 1 1 320px; min-height: 280px; background: #C9CAC5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px">
+          <span style="font-family: 'Cinzel', serif; font-size: 22px; letter-spacing: 0.12em; color: #363F10">CINZA CLARO</span>
+          <span style="font-size: 13px; font-weight: 400; letter-spacing: 0.2em; color: #3B3F2C">TERNO</span>
+        </div>
+        <div style="flex: 999 1 420px; padding: clamp(32px, 6vw, 56px) clamp(20px, 5vw, 56px); display: flex; flex-direction: column; gap: 16px">
+          <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.32em; color: #5C673C">PARA OS PADRINHOS</span>
+          <h2 id="t-padrinhos" style="margin: 0; font-family: 'Pinyon Script', cursive; font-weight: 400; font-size: clamp(48px, 6vw, 64px); line-height: 1; color: #363F10">Padrinhos</h2>
+          <p style="margin: 0">Para os padrinhos, o traje é <strong style="font-weight: 500">terno cinza claro</strong>.</p>
+          <p style="margin: 0">Estou conversando com uma loja para conseguir um desconto no aluguel para todos os padrinhos. Se for possível, a ideia é alugarmos todos no mesmo lugar, para manter o mesmo tom e o mesmo corte nas fotos.</p>
+          <div style="padding: 16px 18px; border: 1px dashed #BFC7A3; display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+            <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.2em; color: #5C673C">LOJA PARCEIRA</span>
+            <span>[Nome da loja · endereço · condição do desconto] — em breve</span>
+          </div>
+          <p style="margin: 0; font-size: 15px">[Gravata, camisa e sapato: a definir.]</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-dia" style="padding: 0 16px clamp(56px, 8vw, 96px)">
+      <div style="max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px">
+        <h2 id="t-dia" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0">No grande dia</h2>
+        <div style="border: 1px solid #E3DFD3; padding: 28px; display: flex; flex-direction: column; gap: 6px; text-align: center">
+          <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.24em; color: #5C673C">CHEGADA DOS PADRINHOS</span>
+          <span style="font-family: 'Cinzel', serif; font-size: 28px; color: #363F10">15h</span>
+          <span style="font-size: 15px">A cerimônia começa às 16h.</span>
+        </div>
+        <div style="border: 1px solid #E3DFD3; padding: 28px; display: flex; flex-direction: column; gap: 6px; text-align: center">
+          <span style="font-size: 12px; font-weight: 400; letter-spacing: 0.24em; color: #5C673C">LOCAL</span>
+          <span style="font-family: 'Cinzel', serif; font-size: 22px; letter-spacing: 0.06em; color: #363F10">Casa Baluarte</span>
+          <a href="https://maps.app.goo.gl/QZNSxzNMY6J7jfWB9" target="_blank" rel="noopener" style="font-size: 15px; font-weight: 400; text-underline-offset: 4px">Ladeira do Baluarte, 20 · ver no mapa</a>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-contato" style="background: #363F10; color: #F5F1E8; padding: clamp(56px, 9vw, 104px) 16px">
+      <div style="max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+        <img src="../../design-system/assets/monogram-cream.svg" alt="" aria-hidden="true" style="width: 48px; height: auto">
+        <h2 id="t-contato" style="margin: 0; font-family: 'Cinzel', serif; font-weight: 400; font-size: clamp(24px, 3.4vw, 32px); letter-spacing: 0.06em">Qualquer dúvida, fala comigo</h2>
+        <p style="margin: 0; color: #E3E8D4">Sobre o traje, a loja, o dia ou qualquer outra coisa — é só me chamar.</p>
+        <a class="btn-light" href="https://wa.me/5574981119681" target="_blank" rel="noopener" style="margin-top: 8px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.1L4 20z" fill="none" stroke="#363F10" stroke-width="1.5" stroke-linejoin="round"></path></svg>FALAR COM O JUNIOR</a>
+        <span style="font-size: 14px; color: #BFC7A3">Junior · WhatsApp (74) 98111-9681</span>
+      </div>
+    </section>
+  </main>
+
+  <img src="../../design-system/assets/baia.svg" alt="" aria-hidden="true" loading="lazy" style="display: block; width: 100%; max-width: 1600px; height: auto; margin: 0 auto">
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

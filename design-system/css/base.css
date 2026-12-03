@@ -1,0 +1,121 @@
+/*
+ * Gabriela e Junior — base (v0.2)
+ * Requer tokens.css carregado antes.
+ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--gj-bg);
+  color: var(--gj-text);
+  font-family: var(--gj-font-body);
+  font-weight: 300;
+  font-size: var(--gj-text-body);
+  line-height: var(--gj-leading-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img, svg, video { display: block; max-width: 100%; height: auto; }
+
+h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin: 0; }
+
+h1, h2, h3, h4 {
+  font-family: var(--gj-font-display);
+  font-weight: 400;
+  color: var(--gj-heading);
+  line-height: var(--gj-leading-tight);
+  letter-spacing: var(--gj-tracking-heading);
+  text-wrap: balance;
+}
+
+p { text-wrap: pretty; }
+
+a {
+  color: var(--gj-link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color var(--gj-duration) var(--gj-ease);
+}
+a:hover { color: var(--gj-link-hover); }
+
+:focus-visible {
+  outline: 2px solid var(--gj-focus);
+  outline-offset: 3px;
+}
+
+::selection { background: var(--gj-sage-300); color: var(--gj-olive-900); }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* ── Tipografia utilitária ─────────────────────────── */
+.gj-display { font-family: var(--gj-font-display); font-size: var(--gj-text-display); letter-spacing: var(--gj-tracking-display); line-height: 1.05; color: var(--gj-heading); }
+.gj-h1 { font-size: var(--gj-text-h1); }
+.gj-h2 { font-size: var(--gj-text-h2); }
+.gj-h3 { font-size: var(--gj-text-h3); letter-spacing: 0.08em; }
+
+.gj-overline {
+  font-family: var(--gj-font-body);
+  font-weight: 400;
+  font-size: var(--gj-text-overline);
+  letter-spacing: var(--gj-tracking-overline);
+  text-transform: uppercase;
+  color: var(--gj-olive-700);
+}
+
+.gj-script {
+  font-family: var(--gj-font-script);
+  font-weight: 400;
+  font-size: var(--gj-text-script);
+  line-height: 1.05;
+  letter-spacing: 0;
+  color: var(--gj-olive-500); /* só em tamanho grande: 4,15:1 */
+}
+
+.gj-lead { font-size: clamp(1.0625rem, 1rem + 0.4vw, var(--gj-text-body-lg)); line-height: 1.7; }
+.gj-small { font-size: var(--gj-text-small); font-weight: 400; line-height: 1.5; }
+.gj-muted { color: var(--gj-olive-700); }
+
+/* Esconde visualmente, mantém para leitores de tela */
+.gj-sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+/* ── Layout ───────────────────────────────────────── */
+.gj-container { width: 100%; max-width: var(--gj-content-max); margin-inline: auto; padding-inline: var(--gj-gutter); }
+.gj-prose { max-width: var(--gj-prose-max); margin-inline: auto; }
+.gj-center { text-align: center; }
+.gj-stack { display: flex; flex-direction: column; gap: var(--gj-stack-gap, var(--gj-space-4)); }
+.gj-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gj-cluster-gap, var(--gj-space-3)); }
+
+.gj-section { padding-block: clamp(var(--gj-space-8), 10vw, var(--gj-space-10)); }
+.gj-section--surface { background: var(--gj-surface); border-block: var(--gj-border); }
+.gj-section--dark {
+  background: var(--gj-olive-900);
+  color: var(--gj-paper);
+  --gj-heading: var(--gj-paper);
+  --gj-link: var(--gj-sage-300);
+  --gj-link-hover: var(--gj-paper);
+}
+.gj-section--dark .gj-overline { color: var(--gj-sage-300); }
+
+.gj-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--gj-grid-min, 260px), 100%), 1fr));
+  gap: var(--gj-grid-gap, var(--gj-space-5));
+}
