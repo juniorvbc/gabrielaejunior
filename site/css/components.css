@@ -423,17 +423,17 @@
    Use o SVG de assets/monogram-write.svg INLINE no HTML (não em <img>: a animação
    depende do CSS da página). Cada traço tem uma máscara que a "caneta" revela:
    G (bojo → barra), depois J (serifa → haste → laço → linha do infinito) e, por último, o filete fino à direita do G.
-   Ajuste o início com --gj-mono-start (padrão 0s). Final idêntico ao monogram.svg. */
+   Ajuste o início com --gj-mono-start (padrão 0s) e o ritmo com --gj-mono-pace (1 = normal, 0.8 = 20% mais rápido). Final idêntico ao monogram.svg. */
 .gj-mono-write { display: block; width: 100%; height: auto; }
 .gj-mono-write .pen { stroke-dasharray: 1 2; stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .gj-mono-write .pen { animation: gj-pen 1s cubic-bezier(.45, .05, .35, 1) both; }
-  .gj-mono-write .pen-g1 { animation-duration: 1.3s;  animation-delay: calc(var(--gj-mono-start, 0s) + 0s); }
-  .gj-mono-write .pen-g2 { animation-duration: .25s;  animation-delay: calc(var(--gj-mono-start, 0s) + 1.25s); }
-  .gj-mono-write .pen-j1 { animation-duration: .25s;  animation-delay: calc(var(--gj-mono-start, 0s) + 1.5s); }
-  .gj-mono-write .pen-j2 { animation-duration: 1.8s;  animation-delay: calc(var(--gj-mono-start, 0s) + 1.7s); }
+  .gj-mono-write .pen-g1 { animation-duration: calc(1.3s * var(--gj-mono-pace, 1));  animation-delay: calc(var(--gj-mono-start, 0s) + 0s * var(--gj-mono-pace, 1)); }
+  .gj-mono-write .pen-g2 { animation-duration: calc(.25s * var(--gj-mono-pace, 1));  animation-delay: calc(var(--gj-mono-start, 0s) + 1.25s * var(--gj-mono-pace, 1)); }
+  .gj-mono-write .pen-j1 { animation-duration: calc(.25s * var(--gj-mono-pace, 1));  animation-delay: calc(var(--gj-mono-start, 0s) + 1.5s * var(--gj-mono-pace, 1)); }
+  .gj-mono-write .pen-j2 { animation-duration: calc(1.8s * var(--gj-mono-pace, 1));  animation-delay: calc(var(--gj-mono-start, 0s) + 1.7s * var(--gj-mono-pace, 1)); }
   /* filete fino à direita do G: não faz parte da letra, se forma só quando o J está terminando */
-  .gj-mono-write .pen-g3 { animation-name: gj-pen-rev; animation-duration: .35s; animation-delay: calc(var(--gj-mono-start, 0s) + 3.25s); } /* de baixo para cima */
+  .gj-mono-write .pen-g3 { animation-name: gj-pen-rev; animation-duration: calc(.35s * var(--gj-mono-pace, 1)); animation-delay: calc(var(--gj-mono-start, 0s) + 3.25s * var(--gj-mono-pace, 1)); } /* de baixo para cima */
 }
 /* opacity 0 antes de começar: a ponta arredondada da caneta não aparece antes da hora */
 @keyframes gj-pen { 0% { stroke-dashoffset: 1; opacity: 0; } 0.1% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
@@ -447,7 +447,7 @@
             mask-image: linear-gradient(90deg, #000 0, #000 40%, transparent 60%, transparent 100%);
     -webkit-mask-size: 250% 100%; mask-size: 250% 100%;
     -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-    animation: gj-write 3.4s cubic-bezier(.45, .05, .35, 1) var(--gj-write-start, 1s) both;
+    animation: gj-write var(--gj-write-duration, 3.4s) cubic-bezier(.45, .05, .35, 1) var(--gj-write-start, 1s) both;
   }
 }
 @keyframes gj-write { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
