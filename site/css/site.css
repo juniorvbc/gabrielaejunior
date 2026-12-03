@@ -60,7 +60,7 @@ html:has(.site-nav) { scroll-padding-top: calc(var(--gj-touch-min) + 2 * var(--g
 }
 .hero__content {
   position: relative; z-index: 1;
-  padding: clamp(72px, 11vh, 120px) var(--gj-gutter) 0; /* celular: nome acima do horizonte */
+  padding: clamp(104px, 17vh, 168px) var(--gj-gutter) 0;
   display: flex; flex-direction: column; align-items: center;
 }
 .hero__date { font-weight: 500; }
@@ -74,6 +74,14 @@ html:has(.site-nav) { scroll-padding-top: calc(var(--gj-touch-min) + 2 * var(--g
 .hero__mono { color: var(--gj-olive-500); width: clamp(64px, 8vw, 84px); margin-top: clamp(20px, 4vh, 36px); }
 .hero__title { margin: clamp(16px, 3vh, 28px) 0 0; display: flex; justify-content: center; }
 .hero__wm { width: min(660px, 90vw); } /* uma linha só, também no celular */
+@media (max-width: 760px) {
+  /* Celular: a altura útil muda entre Safari e Chrome (barras diferentes).
+     Foto presa no topo e espaços em px: o horizonte e o nome ficam no mesmo lugar nos dois. */
+  .hero__img { object-position: 54% 0%; }
+  .hero__content { padding-top: 72px; }
+  .hero__mono { margin-top: 28px; }
+  .hero__title { margin-top: 20px; }
+}
 .hero__cue {
   position: absolute; z-index: 1; bottom: 28px; left: 50%;
   transform: translateX(-50%);
