@@ -28,6 +28,18 @@
       fields[node.getAttribute("data-unit")] = node;
     });
 
+    // Cada algarismo numa caixa de largura fixa (.gj-countdown__digit): a fonte
+    // tem algarismos de larguras diferentes e, sem isso, os números "pulam".
+    function render(node, text) {
+      node.textContent = "";
+      text.split("").forEach(function (ch) {
+        var d = document.createElement("span");
+        d.className = "gj-countdown__digit";
+        d.textContent = ch;
+        node.appendChild(d);
+      });
+    }
+
     function tick() {
       var ms = Math.max(0, target - Date.now());
       var values = {
@@ -37,7 +49,7 @@
         seconds: pad(Math.floor(ms / 1000) % 60)
       };
       Object.keys(values).forEach(function (k) {
-        if (fields[k] && fields[k].textContent !== values[k]) fields[k].textContent = values[k];
+        if (fields[k] && fields[k].textContent !== values[k]) render(fields[k], values[k]);
       });
       if (ms === 0) {
         el.classList.add("is-done");

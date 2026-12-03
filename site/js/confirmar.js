@@ -155,6 +155,7 @@
     timers.forEach(clearTimeout); timers = [];
     try { localStorage.removeItem(REMEMBER); } catch (e) {}
     invite = null;
+    window.scrollTo({ top: 0, behavior: "instant" }); // a busca é curta: começa do topo
     smooth(function () {
       sheet.hidden = true;
       tips.hidden = cue.hidden = true;
@@ -389,6 +390,20 @@
   });
 
   $$("[data-close]", dialog).forEach(function (b) { b.addEventListener("click", function () { dialog.close(); }); });
+
+  // ── iPhone: ao fechar o teclado, a página às vezes fica "puxada" para cima ──
+  // (rolagem além do fim do conteúdo). Quando o teclado some, devolve a rolagem a um lugar válido.
+  if (window.visualViewport) {
+    var lastH = visualViewport.height;
+    visualViewport.addEventListener("resize", function () {
+      var h = visualViewport.height;
+      if (h > lastH + 80) { // teclado fechou
+        var max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo({ top: Math.min(window.scrollY, max), behavior: "instant" });
+      }
+      lastH = h;
+    });
+  }
 
   // ── Link do convite (?c=token) ou visita seguinte ─────────────────────
   // Pelo link: abre com o envelope na primeira vez. Depois: direto, sem repetir.
