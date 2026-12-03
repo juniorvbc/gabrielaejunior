@@ -9,7 +9,8 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/gj ./server
 FROM gcr.io/distroless/static-debian12
 WORKDIR /app
 COPY --from=build /out/gj /app/gj
-COPY site /app/site
+# --chmod: alguns arquivos vêm só com leitura do dono; o servidor roda sem root
+COPY --chmod=0755 site /app/site
 ENV SITE_DIR=/app/site
 USER nonroot
 CMD ["/app/gj"]
