@@ -305,7 +305,8 @@
 /* Título de seção com capitular manuscrita
    <h2 class="gj-capital" aria-label="Presentes"><span aria-hidden="true">P</span><span aria-hidden="true">resentes</span></h2> */
 .gj-capital {
-  display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap;
+  /* em linha (não flex): a capitular nunca se separa do resto da palavra; quebra só entre palavras */
+  display: block; text-align: center;
   color: var(--gj-heading);
 }
 .gj-capital > :first-child { font-family: var(--gj-font-script); font-size: clamp(3.75rem, 2.8rem + 4vw, 5.25rem); line-height: 0.8; letter-spacing: 0; }
