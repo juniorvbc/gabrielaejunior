@@ -422,22 +422,21 @@
 /* ══ Monograma "sendo escrito" ══════════════════════════════════
    Use o SVG de assets/monogram-write.svg INLINE no HTML (não em <img>: a animação
    depende do CSS da página). Cada traço tem uma máscara que a "caneta" revela:
-   G (barra → bojo → filete) e depois J (serifa → haste → laço → linha do infinito).
+   G (bojo → barra), depois J (serifa → haste → laço → linha do infinito) e, por último, o filete fino à direita do G.
    Ajuste o início com --gj-mono-start (padrão 0s). Final idêntico ao monogram.svg. */
 .gj-mono-write { display: block; width: 100%; height: auto; }
 .gj-mono-write .pen { stroke-dasharray: 1 2; stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .gj-mono-write .pen { animation: gj-pen 1s cubic-bezier(.45, .05, .35, 1) both; }
-  /* G: barra → bojo de trás para a frente (termina no topo, da esquerda para a direita) → filete */
-  .gj-mono-write .pen-g2 { animation-duration: .25s;  animation-delay: calc(var(--gj-mono-start, 0s) + 0s); }
-  .gj-mono-write .pen-g1 { animation-name: gj-pen-rev; animation-duration: 1.3s; animation-delay: calc(var(--gj-mono-start, 0s) + .25s); }
-  .gj-mono-write .pen-g3 { animation-duration: .2s;   animation-delay: calc(var(--gj-mono-start, 0s) + 1.55s); }
-  .gj-mono-write .pen-j1 { animation-duration: .25s;  animation-delay: calc(var(--gj-mono-start, 0s) + 1.8s); }
-  .gj-mono-write .pen-j2 { animation-duration: 1.8s;  animation-delay: calc(var(--gj-mono-start, 0s) + 2s); }
+  .gj-mono-write .pen-g1 { animation-duration: 1.3s;  animation-delay: calc(var(--gj-mono-start, 0s) + 0s); }
+  .gj-mono-write .pen-g2 { animation-duration: .25s;  animation-delay: calc(var(--gj-mono-start, 0s) + 1.25s); }
+  .gj-mono-write .pen-j1 { animation-duration: .25s;  animation-delay: calc(var(--gj-mono-start, 0s) + 1.5s); }
+  .gj-mono-write .pen-j2 { animation-duration: 1.8s;  animation-delay: calc(var(--gj-mono-start, 0s) + 1.7s); }
+  /* filete fino à direita do G: não faz parte da letra, se forma só quando o J está terminando */
+  .gj-mono-write .pen-g3 { animation-duration: .35s;  animation-delay: calc(var(--gj-mono-start, 0s) + 3.25s); }
 }
 /* opacity 0 antes de começar: a ponta arredondada da caneta não aparece antes da hora */
 @keyframes gj-pen { 0% { stroke-dashoffset: 1; opacity: 0; } 0.1% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
-@keyframes gj-pen-rev { 0% { stroke-dashoffset: -1; opacity: 0; } 0.1% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
 
 /* Logotipo escrito com borda suave (substitui .gj-draw na abertura) */
 @media (prefers-reduced-motion: no-preference) {
