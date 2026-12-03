@@ -3,7 +3,7 @@
 Site (e futuramente app) do casamento de Gabriela e Junior — 13/03/2027, 16h, Casa Baluarte, Salvador-BA.
 
 ## Estrutura
-- `site/` — o que é publicado. **Tudo aqui vai ao ar** via GitHub Pages (`.github/workflows/pages.yml`, push em `main` que toque `site/**`).
+- `site/` — o que é publicado. **Tudo aqui vai ao ar** no próximo `railway up` (servido pelo `server/` na Railway).
 - `design/` — **design das telas para implementar**: `design/README.md` (rotas, seções, fluxos, animações, dados, riscos) e `design/telas/*.dc.html` (protótipos do canvas com estilos e textos finais).
 - `design-system/` — fonte da verdade visual. **Leia `design-system/README.md` antes de qualquer trabalho de UI.** Entrada única `gj.css` (tokens + base + componentes `.gj-*`), comportamentos em `js/`, vetores em `assets/`, referências em `referencia/`. `design-system/index.html` é a documentação viva: copie o markup dos componentes de lá. Não é publicado; copie para `site/` só o que a página usar.
 - `fotos/` — fotos do ensaio otimizadas para web; `fotos/README.md` diz onde cada uma entra e os tempos da abertura.
@@ -16,7 +16,7 @@ Site (e futuramente app) do casamento de Gabriela e Junior — 13/03/2027, 16h, 
 `server/` é um binário Go (stdlib + pgx + go-qrcode) que entrega `site/` **e** a API (`/api/convite/*` com token do convite, `/api/admin/*` com sessão após senha única `ADMIN_PASSWORD`). Postgres; `server/schema.sql` roda a cada início. Deploy pelo `Dockerfile` da raiz (a Railway detecta sozinha). Variáveis e como rodar local: `server/README.md`. Testes: `go test ./server`.
 - A trava dos presentes (só com resposta) fica no servidor, não na tela.
 - Escritas do admin exigem o cabeçalho `X-GJ: 1` (CSRF).
-- Como a API precisa do mesmo domínio, o site deve ser servido pela Railway; o deploy do GitHub Pages (`.github/workflows/pages.yml`) ficou obsoleto.
+- Como a API precisa do mesmo domínio, o site deve ser servido pela Railway (o GitHub Pages foi desligado em 03/12/2026). Deploy: `railway up --service site` nesta pasta.
 
 ## Regras
 - Cores, fontes, espaços e raios só via variáveis `--gj-*`; nada de hex solto.
