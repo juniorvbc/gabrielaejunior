@@ -22,10 +22,10 @@
 
   var querid = group === "madrinhas" ? "Querida " : "Querido ";
   var h1 = document.querySelector(".guide-hero h1");
-  h1.setAttribute("aria-label", querid + nome);
-  h1.lastElementChild.textContent = querid.slice(1) + nome; // "Q" fica na capitular manuscrita
+  h1.setAttribute("aria-label", querid + nome + ",");
+  h1.lastElementChild.textContent = querid.slice(1) + nome + ","; // "Q" fica na capitular manuscrita
   document.querySelector(".guide-hero .gj-lead").textContent =
-    nome + ", você acompanhou a nossa história e queremos você ao nosso lado no altar. " +
-    "Aqui estão as orientações para o grande dia — com carinho e sem complicação.";
+    "você acompanhou a nossa história e queremos você ao nosso lado no altar. " +
+    "Aqui estão as orientações para o grande dia.";
   document.title = nome + " · " + document.title;
 })();
