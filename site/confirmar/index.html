@@ -101,6 +101,10 @@
             <div><span class="gj-overline">Restrição</span><span data-restr></span></div>
             <div><span class="gj-overline">Recado</span><span data-msg style="font-style: italic"></span></div>
           </div>
+          <div class="answer-gifts" data-given hidden>
+            <span class="gj-overline">Seus presentes</span>
+            <div class="answer-rows" data-given-rows></div>
+          </div>
           <span class="answer-meta">Respondido em <span data-answered></span>. Dá para alterar até 1º de março de 2027.</span>
           <div class="sheet__actions sheet__actions--fill">
             <button class="gj-btn gj-btn--primary" type="button" data-gifts>Ver lista de presentes</button>
@@ -141,14 +145,14 @@
       <div class="gj-section-head gj-enter">
         <span class="gj-overline">Lista de presentes</span>
         <h1 class="gj-capital" id="t-presentes" aria-label="Presentes"><span aria-hidden="true">P</span><span aria-hidden="true">resentes</span></h1>
-        <p><span data-hello></span> Sua presença é o nosso maior presente. Se quiser nos mimar, escolha uma das experiências abaixo — o valor chega por Pix.</p>
+        <p><span data-hello></span> Sua presença é o nosso maior presente. Se quiser nos mimar, escolha uma das experiências abaixo. Dá para pagar com Pix ou cartão.</p>
         <button class="gj-link-btn" type="button" data-back>Ver minha resposta</button>
       </div>
-      <div class="gj-grid gift-grid" data-gift-grid></div>
       <div class="gj-cluster gift-free">
         <span>Prefere escolher o valor?</span>
-        <button class="gj-btn gj-btn--primary" type="button" data-free>Pix com valor livre</button>
+        <button class="gj-btn gj-btn--primary" type="button" data-free>Presente com valor livre</button>
       </div>
+      <div class="gj-grid gift-grid" data-gift-grid></div>
     </section>
   </main>
 
@@ -156,16 +160,112 @@
 
   <dialog class="gj-dialog" id="pix" aria-labelledby="pix-titulo">
     <button class="gj-icon-btn gj-dialog__close" type="button" aria-label="Fechar" data-close><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
-    <div class="pix" data-step="pay">
-      <span class="gj-overline">Presentear via Pix</span>
+    <form class="pix" data-step="pay" novalidate>
+      <span class="gj-overline">Presentear</span>
       <h2 id="pix-titulo" data-gift-title></h2>
       <span class="pix__value" data-gift-value></span>
-      <div class="gj-frame gj-frame--outline gj-placeholder pix__qr" data-label="QR Code Pix"></div>
-      <div class="gj-field">
-        <span class="gj-label">Pix copia e cola</span>
-        <div class="gj-copy"><code class="gj-copy__code" data-pix-code>[CÓDIGO PIX GERADO PARA ESTE VALOR]</code><button class="gj-btn gj-btn--secondary gj-btn--sm" type="button" data-copy>Copiar</button></div>
+      <div class="gj-field" data-free-field hidden>
+        <label class="gj-label" for="pay-valor">Valor (R$)</label>
+        <input class="gj-input" id="pay-valor" type="number" inputmode="decimal" min="5" step="0.01" placeholder="Ex.: 150">
       </div>
-      <button class="gj-btn gj-btn--primary gj-btn--block" type="button" data-paid>Já fiz o Pix</button>
+      <fieldset class="gj-fieldset pix__method">
+        <legend class="gj-label">Forma de pagamento</legend>
+        <div class="gj-cluster" style="--gj-cluster-gap: 8px">
+          <label class="gj-choice"><input type="radio" name="forma" value="pix" checked><span>Pix</span></label>
+          <label class="gj-choice"><input type="radio" name="forma" value="cartao"><span>Cartão de crédito</span></label>
+        </div>
+      </fieldset>
+      <!-- No computador, com cartão: titular à esquerda; cartão e recado à direita -->
+      <div class="pix__fields">
+        <div class="pix__col pix__holder">
+          <div class="gj-field">
+            <label class="gj-label" for="pay-nome">Nome completo</label>
+            <input class="gj-input" id="pay-nome" type="text" autocomplete="name">
+          </div>
+          <div class="pix__row pix__row--wrap">
+            <div class="gj-field">
+              <label class="gj-label" for="pay-cpf">CPF</label>
+              <input class="gj-input" id="pay-cpf" type="text" inputmode="numeric" placeholder="000.000.000-00">
+            </div>
+            <div class="gj-field" data-card hidden>
+              <label class="gj-label" for="pay-tel">Celular</label>
+              <input class="gj-input" id="pay-tel" type="tel" autocomplete="tel-national" placeholder="(71) 90000-0000">
+            </div>
+          </div>
+          <div class="gj-field" data-card hidden>
+            <label class="gj-label" for="pay-email">E-mail</label>
+            <input class="gj-input" id="pay-email" type="email" autocomplete="email">
+          </div>
+          <div class="pix__row" data-card hidden>
+            <div class="gj-field">
+              <label class="gj-label" for="pay-cep">CEP</label>
+              <input class="gj-input" id="pay-cep" type="text" inputmode="numeric" autocomplete="postal-code">
+            </div>
+            <div class="gj-field">
+              <label class="gj-label" for="pay-num">Nº do endereço</label>
+              <input class="gj-input" id="pay-num" type="text" autocomplete="address-line2">
+            </div>
+          </div>
+        </div>
+        <div class="pix__col" data-card hidden>
+          <p class="pix__secure" id="cc-seguro">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            <span>Transação segura e criptografada, processada pelo Asaas. Não guardamos os dados do seu cartão.</span>
+          </p>
+          <div class="gj-field">
+            <label class="gj-label" for="cc-num">Número do cartão</label>
+            <input class="gj-input" id="cc-num" type="text" inputmode="numeric" autocomplete="cc-number" aria-describedby="cc-seguro" placeholder="0000 0000 0000 0000">
+          </div>
+          <div class="gj-field">
+            <label class="gj-label" for="cc-nome">Nome impresso no cartão</label>
+            <input class="gj-input" id="cc-nome" type="text" autocomplete="cc-name">
+          </div>
+          <div class="pix__row">
+            <div class="gj-field">
+              <label class="gj-label" for="cc-val">Validade</label>
+              <input class="gj-input" id="cc-val" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA">
+            </div>
+            <div class="gj-field">
+              <label class="gj-label" for="cc-cvv">CVV</label>
+              <input class="gj-input" id="cc-cvv" type="text" inputmode="numeric" autocomplete="cc-csc" maxlength="4">
+            </div>
+          </div>
+          <div class="gj-field">
+            <label class="gj-label" for="cc-vezes">Parcelas</label>
+            <select class="gj-select" id="cc-vezes"></select>
+          </div>
+        </div>
+        <div class="gj-field">
+          <label class="gj-label" for="pay-recado">Recado para os noivos <span class="gj-label__optional">(opcional)</span></label>
+          <textarea class="gj-textarea pix__note" id="pay-recado" rows="2"></textarea>
+        </div>
+      </div>
+      <span class="gj-error" data-pay-erro role="alert"></span>
+      <button class="gj-btn gj-btn--primary gj-btn--block" type="submit" data-pay-btn>Gerar Pix</button>
+      <span class="gj-hint pix__hint">Pagamento processado com segurança pelo Asaas.</span>
+      <!-- Enquanto o Asaas responde: cobre o formulário (desfocado) com o aviso -->
+      <div class="pix__busy" data-busy role="status" hidden>
+        <div class="pix__busy-box">
+          <span class="gj-spinner" aria-hidden="true"></span>
+          <strong data-busy-title>Processando pagamento</strong>
+          <span data-busy-note>Isso leva alguns segundos. Não feche esta janela.</span>
+        </div>
+      </div>
+    </form>
+    <div class="pix" data-step="qr" hidden>
+      <span class="gj-overline">Pague com Pix</span>
+      <h2 data-gift-title></h2>
+      <span class="pix__value" data-gift-value></span>
+      <div class="pix pix__live" data-qr-live>
+        <img class="pix__qr" data-qr alt="QR Code do Pix">
+        <span class="pix__timer">Expira em <span data-timer>30:00</span></span>
+        <div class="gj-field">
+          <span class="gj-label">Pix copia e cola</span>
+          <div class="gj-copy"><code class="gj-copy__code" data-pix-code></code><button class="gj-btn gj-btn--secondary gj-btn--sm" type="button" data-copy>Copiar</button></div>
+        </div>
+      </div>
+      <button class="gj-btn gj-btn--primary" type="button" data-renew hidden>Gerar novo Pix</button>
+      <span class="gj-hint" role="status" data-qr-status></span>
     </div>
     <div class="pix" data-step="done" role="status" hidden>
       <img class="pix__sprig" src="/assets/ramo.svg" alt="" aria-hidden="true">

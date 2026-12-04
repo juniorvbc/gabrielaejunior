@@ -266,46 +266,33 @@ func (a *app) adminImportarCSV(w http.ResponseWriter, r *http.Request) {
 }
 
 type recebidoJSON struct {
-	ID            int64     `json:"id"`
-	CriadoEm      time.Time `json:"criado_em"`
-	De            string    `json:"de"`
-	Titulo        string    `json:"titulo"`
-	ValorCentavos *int      `json:"valor_centavos"`
-	Recado        string    `json:"recado"`
-	Conferido     bool      `json:"conferido"`
+	ID            int64      `json:"id"`
+	CriadoEm      time.Time  `json:"criado_em"`
+	PagoEm        *time.Time `json:"pago_em"`
+	De            string     `json:"de"`
+	Titulo        string     `json:"titulo"`
+	ValorCentavos *int       `json:"valor_centavos"`
+	Recado        string     `json:"recado"`
 }
 
+// adminPresentes: só os pagos (confirmados pelo webhook do Asaas), mais recentes primeiro.
 func (a *app) adminPresentes(w http.ResponseWriter, r *http.Request) {
 	rows, err := a.db.Query(r.Context(), `
-		select pr.id, pr.criado_em, coalesce(c.nome, '—'), pr.titulo, pr.valor_centavos, pr.recado, pr.conferido
+		select pr.id, pr.criado_em, pr.pago_em, coalesce(c.nome, '—'), pr.titulo, pr.valor_centavos, pr.recado
 		from presente_recebido pr left join convite c on c.id = pr.convite_id
-		order by pr.criado_em desc`)
+		where pr.status = 'pago'
+		order by pr.pago_em desc`)
 	if err != nil {
 		serverError(w, err)
 		return
 	}
 	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (recebidoJSON, error) {
 		var g recebidoJSON
-		return g, row.Scan(&g.ID, &g.CriadoEm, &g.De, &g.Titulo, &g.ValorCentavos, &g.Recado, &g.Conferido)
+		return g, row.Scan(&g.ID, &g.CriadoEm, &g.PagoEm, &g.De, &g.Titulo, &g.ValorCentavos, &g.Recado)
 	})
 	if err != nil {
 		serverError(w, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, list)
-}
-
-func (a *app) adminConferir(w http.ResponseWriter, r *http.Request) {
-	var in struct {
-		Conferido bool `json:"conferido"`
-	}
-	if readJSON(r, &in) != nil {
-		fail(w, http.StatusBadRequest, "Dados inválidos.")
-		return
-	}
-	if _, err := a.db.Exec(r.Context(), `update presente_recebido set conferido = $1 where id = $2`, in.Conferido, r.PathValue("id")); err != nil {
-		serverError(w, err)
-		return
-	}
-	a.adminPresentes(w, r)
 }

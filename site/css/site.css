@@ -304,6 +304,8 @@ html:has(.site-nav) { scroll-padding-top: calc(var(--gj-touch-min) + 2 * var(--g
 .answer-extra { --gj-grid-min: 200px; --gj-grid-gap: 16px; font-size: 0.9375rem; }
 .answer-extra > div { display: flex; flex-direction: column; gap: 2px; }
 .answer-extra .gj-overline { letter-spacing: 0.2em; }
+.answer-gifts { display: flex; flex-direction: column; font-size: 0.9375rem; }
+.answer-gifts .gj-overline { letter-spacing: 0.2em; }
 .answer-meta { font-size: var(--gj-text-small); color: var(--gj-olive-700); }
 
 /* Lista de presentes */
@@ -314,12 +316,60 @@ html:has(.site-nav) { scroll-padding-top: calc(var(--gj-touch-min) + 2 * var(--g
 .gift-grid .gj-gift__title { margin-top: 4px; }
 .gift-grid .gj-btn { margin-top: 6px; }
 .gift-free { justify-content: center; --gj-cluster-gap: 16px; }
+@media (max-width: 760px) { .gift-free { flex-direction: column; } .gift-free .gj-btn { width: 100%; } }
 
 .pix { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
 .pix h2 { font-size: 1.5rem; letter-spacing: 0.05em; }
 .pix__value { font-size: 1.125rem; font-weight: 400; }
-.pix__qr { width: 180px; --gj-frame-ratio: 1; }
 .pix .gj-field { width: 100%; text-align: left; }
+.pix__method { width: 100%; text-align: left; }
+.pix__fields { display: grid; gap: 14px; width: 100%; text-align: left; }
+.pix__col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.pix__row { display: flex; gap: var(--gj-space-3); width: 100%; }
+.pix__row > .gj-field { flex: 1; min-width: 0; }
+.pix__row--wrap { flex-wrap: wrap; row-gap: 14px; }
+.pix__row--wrap > .gj-field { flex-basis: 170px; } /* celular: CPF e telefone um embaixo do outro */
+.pix__note { min-height: 72px; }
+.pix__secure {
+  display: flex; align-items: flex-start; gap: var(--gj-space-2); margin: 0;
+  padding: 10px 12px; border-radius: var(--gj-radius-field); background: var(--gj-success-bg);
+  font-size: var(--gj-text-small); line-height: 1.45; color: var(--gj-olive-900);
+}
+.pix__secure svg { flex: none; margin-top: 1px; }
+.pix:has([data-card]:not([hidden])) .pix__hint { display: none; } /* no cartão, o aviso acima já diz isso */
+/* Computador, cartão: modal largo em duas colunas (titular | cartão + recado), sem rolagem */
+@media (min-width: 761px) {
+  .gj-dialog:has(.pix__fields [data-card]:not([hidden])) { width: min(820px, calc(100% - 32px)); padding-block: 24px; }
+  .pix:has([data-card]:not([hidden])) { gap: 10px; }
+  .pix__fields:has([data-card]:not([hidden])) .pix__col { gap: 12px; }
+  .pix__fields:has([data-card]:not([hidden])) .pix__note { min-height: 48px; height: 48px; }
+  .pix__fields:has([data-card]:not([hidden])) { grid-template-columns: 1fr 1fr; column-gap: var(--gj-space-6); align-items: start; }
+  /* cartão ocupa a coluna direita inteira; recado preenche o espaço sob o titular */
+  .pix__fields:has([data-card]:not([hidden])) > .pix__col[data-card] { grid-column: 2; grid-row: 1 / span 2; }
+  .pix__fields:has([data-card]:not([hidden])) > .gj-field { grid-column: 1; grid-row: 2; }
+  .pix:has([data-card]:not([hidden])) > .gj-overline { display: none; }
+  .pix [data-pay-btn] { max-width: 380px; }
+  /* "Forma de pagamento" na mesma linha das opções (float tira a legenda da borda do fieldset) */
+  .pix__method { display: flex; align-items: center; gap: var(--gj-space-3); }
+  .pix__method > legend { float: left; padding: 0; }
+}
+.pix__qr { width: 200px; height: 200px; }
+.pix__live { width: 100%; }
+.pix[data-step="pay"] { position: relative; }
+.pix__busy {
+  position: absolute; inset: -12px; z-index: 2;
+  display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--gj-paper) 72%, transparent);
+  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+  animation: gj-fade-in 0.25s var(--gj-ease) both;
+}
+/* sticky: no celular o formulário rola, e o aviso fica sempre à vista */
+.pix__busy-box { position: sticky; top: 30%; bottom: 30%; display: flex; flex-direction: column; align-items: center; gap: var(--gj-space-3); max-width: 340px; text-align: center; }
+.pix__busy-box strong { font-family: var(--gj-font-display); font-size: 1.375rem; font-weight: 400; color: var(--gj-heading); }
+.pix__busy-box span:last-child { font-size: var(--gj-text-small); color: var(--gj-olive-700); }
+.gj-dialog:has([data-busy]:not([hidden])) .gj-dialog__close { visibility: hidden; }
+@keyframes gj-fade-in { from { opacity: 0; } }
+.pix__timer { font-size: var(--gj-text-small); color: var(--gj-olive-700); font-variant-numeric: tabular-nums; }
 .pix__thanks { font-family: var(--gj-font-script); font-size: 2.75rem; line-height: 1; color: var(--gj-heading); }
 .pix__sprig { width: 120px; }
 
@@ -463,14 +513,6 @@ address { font-style: normal; }
   .gj-js .tip.gj-reveal .tip__icon { transform: scale(.85); transition: transform .9s var(--gj-ease) calc(var(--i, 0) * 110ms + 120ms); }
   .gj-js .tip.gj-reveal.is-visible .tip__icon { transform: none; }
 }
-
-/* Baía do rodapé desliza quando a página muda de altura (confirmar.js → smooth()).
-   O resto da tela troca direto; só a baía anima. */
-.page > .gj-bay { view-transition-name: baia; }
-::view-transition-new(root) { animation: none; }
-/* a "foto" da tela anterior some na hora: senão, ao arrastar durante a transição, ela aparece por baixo */
-::view-transition-old(root) { display: none; }
-::view-transition-group(baia) { animation-duration: 1.4s; animation-timing-function: cubic-bezier(.45, 0, .2, 1); } /* começa e termina devagar */
 
 .tips-cue {
   display: inline-flex; align-items: center; gap: var(--gj-space-2);

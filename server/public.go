@@ -3,12 +3,12 @@ package main
 import (
 	"context"
 	"errors"
+	"log"
 	"net/http"
 	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	qrcode "github.com/skip2/go-qrcode"
 )
 
 type pessoaJSON struct {
@@ -23,6 +23,12 @@ type conviteJSON struct {
 	Restricao    string       `json:"restricao"`
 	Recado       string       `json:"recado"`
 	RespondidoEm *time.Time   `json:"respondido_em"`
+	Presentes    []dadoJSON   `json:"presentes"` // já pagos por este convite
+}
+
+type dadoJSON struct {
+	Titulo        string `json:"titulo"`
+	ValorCentavos int    `json:"valor_centavos"`
 }
 
 // busca: nome completo de alguém do convite, ou o WhatsApp. Devolve só o token.
@@ -80,6 +86,15 @@ func (a *app) loadConvite(ctx context.Context, token string) (int64, conviteJSON
 		var p pessoaJSON
 		return p, row.Scan(&p.ID, &p.Nome, &p.Vai)
 	})
+	if err != nil {
+		return 0, c, err
+	}
+	rows, err = a.db.Query(ctx, `select titulo, coalesce(valor_centavos, 0) from presente_recebido
+		where convite_id = $1 and status = 'pago' order by pago_em`, id)
+	if err != nil {
+		return 0, c, err
+	}
+	c.Presentes, err = pgx.CollectRows(rows, pgx.RowToStructByPos[dadoJSON])
 	return id, c, err
 }
 
@@ -155,7 +170,6 @@ type presenteJSON struct {
 	Titulo        string `json:"titulo"`
 	ValorCentavos int    `json:"valor_centavos"`
 	Imagem        string `json:"imagem"`
-	Pix           string `json:"pix"`
 }
 
 // presentes: a trava fica aqui no servidor — só convite com resposta recebe a lista.
@@ -176,46 +190,18 @@ func (a *app) presentes(w http.ResponseWriter, r *http.Request) {
 	}
 	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (presenteJSON, error) {
 		var p presenteJSON
-		err := row.Scan(&p.ID, &p.Titulo, &p.ValorCentavos, &p.Imagem)
-		p.Pix = a.cfg.pix.payload(p.ValorCentavos)
-		return p, err
+		return p, row.Scan(&p.ID, &p.Titulo, &p.ValorCentavos, &p.Imagem)
 	})
 	if err != nil {
 		serverError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"presentes": list, "pix_livre": a.cfg.pix.payload(0)})
+	writeJSON(w, http.StatusOK, map[string]any{"presentes": list})
 }
 
-// pixQR: PNG do QR Code. ?presente=<id> ou sem parâmetro para valor livre.
-func (a *app) pixQR(w http.ResponseWriter, r *http.Request) {
-	_, c, ok := a.withConvite(w, r)
-	if !ok {
-		return
-	}
-	if c.RespondidoEm == nil || a.cfg.pix.key == "" {
-		http.NotFound(w, r)
-		return
-	}
-	cents := 0
-	if id := r.URL.Query().Get("presente"); id != "" {
-		if err := a.db.QueryRow(r.Context(), `select valor_centavos from presente where id = $1 and ativo`, id).Scan(&cents); err != nil {
-			http.NotFound(w, r)
-			return
-		}
-	}
-	png, err := qrcode.Encode(a.cfg.pix.payload(cents), qrcode.Medium, 360)
-	if err != nil {
-		serverError(w, err)
-		return
-	}
-	w.Header().Set("Content-Type", "image/png")
-	w.Header().Set("Cache-Control", "private, max-age=3600")
-	w.Write(png)
-}
-
-// presenteEnviado: "Já fiz o Pix" — autodeclarado, vira item a conferir no admin.
-func (a *app) presenteEnviado(w http.ResponseWriter, r *http.Request) {
+// presentear: cobra o presente pelo Asaas sem sair do site. O valor vem do banco (ou do convidado, se livre).
+// Pix devolve o QR Code (o pagamento só conta quando o webhook confirmar); cartão já volta aprovado ou recusado.
+func (a *app) presentear(w http.ResponseWriter, r *http.Request) {
 	id, c, ok := a.withConvite(w, r)
 	if !ok {
 		return
@@ -224,32 +210,153 @@ func (a *app) presenteEnviado(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusForbidden, "Responda o convite antes.")
 		return
 	}
+	if a.cfg.asaas.key == "" {
+		fail(w, http.StatusServiceUnavailable, "Os pagamentos ainda não estão ligados. Tente de novo mais tarde.")
+		return
+	}
+	if !a.busy.allow("presente:"+clientIP(r), 10, time.Minute) {
+		fail(w, http.StatusTooManyRequests, "Muitas tentativas. Espere um minuto e tente de novo.")
+		return
+	}
 	var in struct {
-		PresenteID *int64 `json:"presente_id"`
-		Recado     string `json:"recado"`
+		PresenteID    *int64  `json:"presente_id"`
+		ValorCentavos int     `json:"valor_centavos"` // só para valor livre
+		Recado        string  `json:"recado"`
+		Pagador       pagador `json:"pagador"`
+		Cartao        *cartao `json:"cartao"` // nil = Pix
 	}
 	if readJSON(r, &in) != nil {
 		fail(w, http.StatusBadRequest, "Pedido inválido.")
 		return
 	}
-	titulo, valor := "Pix com valor livre", (*int)(nil)
+	p := &in.Pagador
+	p.Nome, p.CPF, p.Email = clip(p.Nome, 120), digits(p.CPF), clip(p.Email, 120)
+	p.Telefone, p.CEP, p.Numero = digits(p.Telefone), digits(p.CEP), clip(p.Numero, 10)
+	if p.Nome == "" || (len(p.CPF) != 11 && len(p.CPF) != 14) {
+		fail(w, http.StatusBadRequest, "Preencha o nome completo e um CPF válido.")
+		return
+	}
+	if k := in.Cartao; k != nil {
+		k.Numero, k.CVV, k.Nome = digits(k.Numero), digits(k.CVV), clip(k.Nome, 120)
+		if p.Email == "" || len(p.Telefone) < 10 || len(p.CEP) != 8 || p.Numero == "" ||
+			k.Nome == "" || len(k.Numero) < 13 || len(k.CVV) < 3 || k.Mes == "" || k.Ano == "" {
+			fail(w, http.StatusBadRequest, "Preencha todos os dados do cartão e do titular.")
+			return
+		}
+	}
+
+	titulo, valor := "Presente com valor livre", in.ValorCentavos
 	if in.PresenteID != nil {
-		var v int
-		err := a.db.QueryRow(r.Context(), `select titulo, valor_centavos from presente where id = $1`, *in.PresenteID).Scan(&titulo, &v)
+		err := a.db.QueryRow(r.Context(), `select titulo, valor_centavos from presente where id = $1 and ativo`, *in.PresenteID).Scan(&titulo, &valor)
 		if err != nil {
 			fail(w, http.StatusBadRequest, "Presente inválido.")
 			return
 		}
-		valor = &v
+	} else if valor < 500 || valor > 5000000 {
+		fail(w, http.StatusBadRequest, "Escolha um valor entre R$ 5 e R$ 50.000.")
+		return
 	}
-	_, err := a.db.Exec(r.Context(),
-		`insert into presente_recebido (convite_id, presente_id, titulo, valor_centavos, recado) values ($1, $2, $3, $4, $5)`,
-		id, in.PresenteID, titulo, valor, clip(in.Recado, 2000))
+	if k := in.Cartao; k != nil {
+		if k.Vezes == 0 {
+			k.Vezes = 1
+		}
+		if k.Vezes < 1 || k.Vezes > maxParcelas || valor/k.Vezes < 500 { // cada parcela: no mínimo R$ 5 (regra do Asaas)
+			fail(w, http.StatusBadRequest, "Parcelamento inválido para este valor.")
+			return
+		}
+	}
+
+	var rid int64
+	err := a.db.QueryRow(r.Context(),
+		`insert into presente_recebido (convite_id, presente_id, titulo, valor_centavos, recado) values ($1, $2, $3, $4, $5) returning id`,
+		id, in.PresenteID, titulo, valor, clip(in.Recado, 2000)).Scan(&rid)
 	if err != nil {
 		serverError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusCreated, map[string]bool{"ok": true})
+	payFail := func(err error) {
+		a.db.Exec(r.Context(), `delete from presente_recebido where id = $1`, rid)
+		var ea errAsaas
+		if errors.As(err, &ea) {
+			fail(w, http.StatusBadRequest, ea.msg)
+			return
+		}
+		log.Println("erro:", err)
+		fail(w, http.StatusBadGateway, "Não foi possível falar com o banco agora. Tente de novo em instantes.")
+	}
+
+	cus, err := a.customer(*p)
+	if err != nil {
+		payFail(err)
+		return
+	}
+	cob, err := a.charge(rid, cus, titulo, valor, *p, in.Cartao, clientIP(r))
+	if err != nil {
+		payFail(err)
+		return
+	}
+	if _, err := a.db.Exec(r.Context(), `update presente_recebido set asaas_id = $1 where id = $2`, cob.ID, rid); err != nil {
+		serverError(w, err)
+		return
+	}
+	if in.Cartao != nil {
+		if cob.Status != "CONFIRMED" && cob.Status != "RECEIVED" {
+			fail(w, http.StatusBadRequest, "O cartão não foi aprovado. Confira os dados ou tente outro cartão.")
+			return
+		}
+		if err := a.markPaid(r, cob.ID); err != nil {
+			serverError(w, err)
+			return
+		}
+		writeJSON(w, http.StatusCreated, map[string]any{"id": rid, "pago": true})
+		return
+	}
+	qr, err := a.pixQRCode(cob.ID)
+	if err != nil {
+		log.Println("erro:", err)
+		fail(w, http.StatusBadGateway, "Não foi possível gerar o Pix agora. Tente de novo em instantes.")
+		return
+	}
+	writeJSON(w, http.StatusCreated, map[string]any{"id": rid, "pago": false, "pix": qr, "expira_em_segundos": int(pixValidade.Seconds())})
+}
+
+// maxParcelas: no cartão, até 3x sem juros para o convidado (a taxa do Asaas fica com os noivos).
+const maxParcelas = 3
+
+// pixValidade: tempo para pagar o QR Code. Depois disso a cobrança é apagada no Asaas e o código para de funcionar.
+const pixValidade = 30 * time.Minute
+
+// presenteStatus: a tela do Pix pergunta a cada poucos segundos se o webhook já confirmou.
+// Passada a validade, cancela a cobrança no Asaas (que recusa apagar o que já foi pago) e responde "expirado".
+func (a *app) presenteStatus(w http.ResponseWriter, r *http.Request) {
+	id, _, ok := a.withConvite(w, r)
+	if !ok {
+		return
+	}
+	var rid int64
+	var status, asaasID string
+	var criado time.Time
+	err := a.db.QueryRow(r.Context(), `select id, status, coalesce(asaas_id, ''), criado_em from presente_recebido where id = $1 and convite_id = $2`,
+		r.PathValue("id"), id).Scan(&rid, &status, &asaasID, &criado)
+	if errors.Is(err, pgx.ErrNoRows) {
+		fail(w, http.StatusNotFound, "Pagamento não encontrado.")
+		return
+	}
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	if status == "aguardando" && asaasID != "" && time.Since(criado) > pixValidade {
+		if err := a.asaas("DELETE", "/payments/"+asaasID, nil, &struct{}{}); err != nil {
+			log.Println("erro ao expirar pix:", err) // provavelmente acabou de ser pago: o webhook resolve
+		} else if _, err := a.db.Exec(r.Context(), `update presente_recebido set status = 'expirado' where id = $1 and status = 'aguardando'`, rid); err != nil {
+			serverError(w, err)
+			return
+		} else {
+			status = "expirado"
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"pago": status == "pago", "expirado": status == "expirado"})
 }
 
 // ── texto ─────────────────────────────────────────────────────────────

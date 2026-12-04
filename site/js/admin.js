@@ -279,23 +279,14 @@
     var total = gifts.reduce(function (s, g) { return s + (g.valor_centavos || 0); }, 0);
     $("[data-gs=total]").textContent = brl(total);
     $("[data-gs=count]").textContent = gifts.length;
-    $("[data-gs=pend]").textContent = gifts.filter(function (g) { return !g.conferido; }).length;
+    $("[data-gs=notes]").textContent = gifts.filter(function (g) { return g.recado; }).length;
 
     var tbody = $("[data-gift-rows]");
     tbody.textContent = "";
     gifts.forEach(function (g) {
       var tr = el("tr");
-      tr.append(el("td", "gj-num", date(g.criado_em)), el("td", "adm-name", g.de), el("td", "", g.titulo),
-        el("td", "gj-num", g.valor_centavos === null ? "Valor livre" : brl(g.valor_centavos)), el("td", "adm-note", g.recado || "—"));
-      var td = el("td", "adm-right");
-      var chip = el("button", "gj-chip", g.conferido ? "Conferido" : "Marcar conferido");
-      chip.type = "button";
-      chip.setAttribute("aria-pressed", g.conferido);
-      chip.addEventListener("click", function () {
-        api("POST", "/api/admin/presentes/" + g.id + "/conferido", { conferido: !g.conferido }).then(setGifts);
-      });
-      td.append(chip);
-      tr.append(td);
+      tr.append(el("td", "gj-num", date(g.pago_em)), el("td", "adm-name", g.de), el("td", "", g.titulo),
+        el("td", "gj-num", brl(g.valor_centavos || 0)), el("td", "adm-note", g.recado || "—"));
       tbody.append(tr);
     });
     $("[data-gift-empty]").hidden = gifts.length > 0;

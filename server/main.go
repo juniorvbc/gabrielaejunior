@@ -25,7 +25,7 @@ var schema string
 type config struct {
 	baseURL       string
 	adminPassword string // ADMIN_PASSWORD; vazio = login do admin desligado
-	pix           pixConfig
+	asaas         asaasConfig
 	secure        bool // cookie Secure (https)
 }
 
@@ -50,7 +50,11 @@ func main() {
 		baseURL:       baseURL,
 		adminPassword: os.Getenv("ADMIN_PASSWORD"),
 		secure:        strings.HasPrefix(baseURL, "https://"),
-		pix:           pixConfig{key: os.Getenv("PIX_KEY"), name: os.Getenv("PIX_NAME"), city: os.Getenv("PIX_CITY")},
+		asaas: asaasConfig{
+			url:          env("ASAAS_URL", "https://api.asaas.com/v3"),
+			key:          os.Getenv("ASAAS_API_KEY"),
+			webhookToken: os.Getenv("ASAAS_WEBHOOK_TOKEN"),
+		},
 	}}
 
 	mux := http.NewServeMux()
@@ -85,8 +89,9 @@ func (a *app) routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/convite/{token}", a.convite)
 	mux.HandleFunc("POST /api/convite/{token}/resposta", a.responder)
 	mux.HandleFunc("GET /api/convite/{token}/presentes", a.presentes)
-	mux.HandleFunc("GET /api/convite/{token}/pix.png", a.pixQR)
-	mux.HandleFunc("POST /api/convite/{token}/presentes", a.presenteEnviado)
+	mux.HandleFunc("POST /api/convite/{token}/presentes", a.presentear)
+	mux.HandleFunc("GET /api/convite/{token}/presentes/{id}", a.presenteStatus)
+	mux.HandleFunc("POST /api/asaas/webhook", a.asaasWebhook)
 
 	// Admin (senha única → sessão por cookie)
 	mux.HandleFunc("POST /api/admin/login", a.login)
@@ -99,7 +104,6 @@ func (a *app) routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/admin/convites.csv", a.admin(a.adminExportarCSV))
 	mux.HandleFunc("POST /api/admin/convites.csv", a.admin(a.adminImportarCSV))
 	mux.HandleFunc("GET /api/admin/presentes", a.admin(a.adminPresentes))
-	mux.HandleFunc("POST /api/admin/presentes/{id}/conferido", a.admin(a.adminConferir))
 }
 
 // ── utilidades ─────────────────────────────────────────────────────────

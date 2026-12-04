@@ -15,6 +15,7 @@ Site (e futuramente app) do casamento de Gabriela e Junior — 13/03/2027, 16h, 
 ## Servidor (Railway)
 `server/` é um binário Go (stdlib + pgx + go-qrcode) que entrega `site/` **e** a API (`/api/convite/*` com token do convite, `/api/admin/*` com sessão após senha única `ADMIN_PASSWORD`). Postgres; `server/schema.sql` roda a cada início. Deploy pelo `Dockerfile` da raiz (a Railway detecta sozinha). Variáveis e como rodar local: `server/README.md`. Testes: `go test ./server`.
 - A trava dos presentes (só com resposta) fica no servidor, não na tela.
+- Presentes são pagos no próprio site pela API do Asaas (Pix e cartão, `server/asaas.go`). Cartão vira pago na resposta do Asaas; Pix só quando o webhook `/api/asaas/webhook` confirma. Dados do cartão nunca são gravados nem logados.
 - Escritas do admin exigem o cabeçalho `X-GJ: 1` (CSRF).
 - Como a API precisa do mesmo domínio, o site deve ser servido pela Railway (o GitHub Pages foi desligado em 03/12/2026). Deploy: `railway up --service site` nesta pasta.
 

@@ -350,6 +350,18 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
+/* Spinner — espera curta (pagamento, envio). Acompanhe sempre de um texto; com movimento reduzido, pulsa em vez de girar. */
+.gj-spinner {
+  display: inline-block; width: 36px; height: 36px; flex: none;
+  border: 3px solid var(--gj-sage-300); border-top-color: var(--gj-olive-900); border-radius: 50%;
+  animation: gj-spin 0.8s linear infinite;
+}
+@keyframes gj-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .gj-spinner { animation: gj-spin-pulse 1.6s ease-in-out infinite; }
+  @keyframes gj-spin-pulse { 50% { opacity: 0.35; } }
+}
+
 /* ══ Diálogo (use <dialog class="gj-dialog">) ═══════════════════ */
 .gj-dialog {
   width: min(460px, calc(100% - 32px));

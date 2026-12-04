@@ -27,7 +27,8 @@
     return {
       token: token, name: c.nome, restr: c.restricao, msg: c.recado,
       answeredAt: c.respondido_em ? new Date(c.respondido_em).toLocaleDateString("pt-BR") : "",
-      people: c.pessoas.map(function (p) { return { id: p.id, name: p.nome, going: p.vai }; })
+      people: c.pessoas.map(function (p) { return { id: p.id, name: p.nome, going: p.vai }; }),
+      gifts: c.presentes.map(function (g) { return { title: g.titulo, value: brl(g.valor_centavos) }; })
     };
   }
   var base = function (token) { return "/api/convite/" + encodeURIComponent(token); };
@@ -52,16 +53,19 @@
     gifts: function (invite) {
       return request("GET", base(invite.token) + "/presentes").then(function (r) {
         return {
-          free: { id: null, title: "Pix com valor livre", value: "Você escolhe o valor", pix: r.pix_livre, qr: base(invite.token) + "/pix.png" },
+          free: { id: null, title: "Presente com valor livre", value: "Você escolhe o valor" },
           list: r.presentes.map(function (g) {
-            return { id: g.id, title: g.titulo, value: brl(g.valor_centavos), image: g.imagem, pix: g.pix, qr: base(invite.token) + "/pix.png?presente=" + g.id };
+            return { id: g.id, title: g.titulo, value: brl(g.valor_centavos), cents: g.valor_centavos, image: g.imagem };
           })
         };
       });
     },
-    // "Já fiz o Pix": vira aviso "a conferir" no admin
-    giftSent: function (invite, gift) {
-      return request("POST", base(invite.token) + "/presentes", { presente_id: gift.id });
+    // cobra pelo Asaas: Pix devolve o QR Code; cartão já volta pago (ou erro)
+    pay: function (invite, body) {
+      return request("POST", base(invite.token) + "/presentes", body);
+    },
+    payStatus: function (invite, id) {
+      return request("GET", base(invite.token) + "/presentes/" + id);
     }
   };
 
@@ -111,9 +115,18 @@
 
   // Mudanças de tela que mexem na altura da página: a baía do rodapé desliza até
   // a nova posição em vez de pular (View Transitions; sem suporte, troca direto).
+  // Troca o conteúdo na hora e só a baía do rodapé desliza da posição antiga para a nova (FLIP).
+  // Antes era View Transition, que congela a tela numa "foto" por 1,4 s e trava o scroll.
+  var bay = $(".page > .gj-bay");
   function smooth(change) {
-    if (reduce || !document.startViewTransition) return change();
-    document.startViewTransition(change);
+    if (reduce || !bay || !bay.animate) return change();
+    var before = bay.getBoundingClientRect().top;
+    change();
+    var delta = before - bay.getBoundingClientRect().top;
+    if (Math.abs(delta) > 1) {
+      bay.animate([{ transform: "translateY(" + delta + "px)" }, { transform: "none" }],
+        { duration: 1400, easing: "cubic-bezier(.45, 0, .2, 1)" }); // começa e termina devagar
+    }
   }
 
   // ── Envelope → folha ──────────────────────────────────────────────────
@@ -284,6 +297,20 @@
     $("[data-restr]", status).textContent = invite.restr || "—";
     $("[data-msg]", status).textContent = invite.msg || "—";
     $("[data-answered]", status).textContent = invite.answeredAt;
+
+    var given = $("[data-given-rows]", status);
+    given.textContent = "";
+    invite.gifts.forEach(function (g) {
+      var row = document.createElement("div");
+      row.className = "answer-row";
+      var title = document.createElement("span");
+      title.textContent = g.title;
+      var value = document.createElement("span");
+      value.textContent = g.value;
+      row.append(title, value);
+      given.append(row);
+    });
+    $("[data-given]", status).hidden = invite.gifts.length === 0;
   }
 
   $("[data-edit]", status).addEventListener("click", function () {
@@ -337,7 +364,8 @@
     });
   });
 
-  $("[data-back]", giftsBox).addEventListener("click", function () {
+  $("[data-back]", giftsBox).addEventListener("click", backToAnswer);
+  function backToAnswer() {
     smooth(function () {
       giftsBox.hidden = true;
       titleBox.hidden = false;
@@ -346,31 +374,223 @@
       showStatus(false);
       focusHeading();
     });
-  });
+  }
 
   $("[data-free]", giftsBox).addEventListener("click", function () {
     openPix(freeGift);
   });
 
+  var payForm = $("[data-step=pay]", dialog), freeField = $("[data-free-field]", dialog), cardBoxes = $$("[data-card]", dialog);
+  var payBtn = $("[data-pay-btn]", dialog), payErr = $("[data-pay-erro]", dialog), busy = $("[data-busy]", dialog);
+  // enquanto o pagamento está em andamento, Esc não fecha o modal
+  dialog.addEventListener("cancel", function (e) { if (!busy.hidden) e.preventDefault(); });
+  var field = function (id) { return $("#" + id).value.trim(); };
+  var poll = null;
+
   function openPix(g) {
     gift = g;
-    $("[data-gift-title]", dialog).textContent = g.title;
-    $("[data-gift-value]", dialog).textContent = g.value;
-    $("[data-copy]", dialog).textContent = "Copiar";
-    $("[data-copy]", dialog).disabled = !g.pix;
-    $("[data-pix-code]", dialog).textContent = g.pix || "[Chave Pix ainda não configurada]";
-    var qr = $(".pix__qr", dialog);
-    qr.textContent = "";
-    qr.classList.toggle("gj-placeholder", !g.pix);
-    if (g.pix) {
-      var img = document.createElement("img");
-      img.src = g.qr; img.alt = "QR Code do Pix para " + g.title;
-      qr.append(img);
-    }
-    $("[data-step=pay]", dialog).hidden = false;
-    $("[data-step=done]", dialog).hidden = true;
+    $$("[data-gift-title]", dialog).forEach(function (el) { el.textContent = g.title; });
+    $$("[data-gift-value]", dialog).forEach(function (el) { el.textContent = g.value; });
+    freeField.hidden = g.id !== null;
+    vezes.value = "1";
+    $("#pay-valor").value = "";
+    syncInstallments();
+    clearErrors();
+    // dados do cartão nunca ficam na tela entre um presente e outro
+    ["cc-num", "cc-nome", "cc-val", "cc-cvv"].forEach(function (id) { $("#" + id).value = ""; });
+    syncReady();
+    showStep("pay");
     dialog.showModal();
   }
+  function showStep(name) {
+    $$("[data-step]", dialog).forEach(function (el) { el.hidden = el.dataset.step !== name; });
+  }
+  function method() { return $("input[name=forma]:checked", payForm).value; }
+  function syncMethod() {
+    cardBoxes.forEach(function (el) { el.hidden = method() !== "cartao"; });
+    payBtn.textContent = method() === "cartao" ? "Pagar com cartão" : "Gerar Pix";
+    syncReady();
+  }
+  // botão só libera com os obrigatórios visíveis preenchidos; o formato é conferido no envio (validate)
+  var REQUIRED = ["pay-valor", "pay-nome", "pay-cpf", "pay-tel", "pay-email", "pay-cep", "pay-num", "cc-num", "cc-nome", "cc-val", "cc-cvv"];
+  function syncReady() {
+    payBtn.disabled = REQUIRED.some(function (id) {
+      var el = $("#" + id);
+      return !el.closest("[hidden]") && !el.value.trim();
+    });
+  }
+  payForm.addEventListener("input", syncReady);
+  $$("input[name=forma]", payForm).forEach(function (r) { r.addEventListener("change", syncMethod); });
+
+  // Parcelas: até 3x sem juros, cada parcela de no mínimo R$ 5 (regra do Asaas; o servidor confere de novo)
+  var vezes = $("#cc-vezes");
+  function giftCents() {
+    return gift.id === null ? Math.round(parseFloat(field("pay-valor").replace(",", ".")) * 100) || 0 : gift.cents;
+  }
+  function syncInstallments() {
+    var cents = giftCents(), keep = Number(vezes.value) || 1;
+    vezes.textContent = "";
+    for (var n = 1; n <= 3; n++) {
+      if (n > 1 && cents / n < 500) break;
+      var opt = document.createElement("option");
+      opt.value = n;
+      opt.textContent = n === 1 ? "À vista" + (cents ? " — " + brl(cents) : "") : n + "x de " + brl(Math.round(cents / n)) + " sem juros";
+      opt.selected = n === keep;
+      vezes.append(opt);
+    }
+  }
+  $("#pay-valor").addEventListener("input", syncInstallments);
+  syncMethod();
+
+  // Máscaras: "0" = dígito. Formata enquanto digita (0131 → 01/31); o servidor só olha os dígitos.
+  function mask(id, pattern) {
+    var el = $("#" + id);
+    el.addEventListener("input", function () {
+      var d = el.value.replace(/\D/g, ""), p = typeof pattern === "function" ? pattern(d) : pattern;
+      var out = "", i = 0;
+      for (var k = 0; k < p.length && i < d.length; k++) out += p[k] === "0" ? d[i++] : p[k];
+      el.value = out;
+    });
+  }
+  mask("pay-cpf", "000.000.000-00");
+  mask("pay-tel", function (d) { return d.length > 10 ? "(00) 00000-0000" : "(00) 0000-0000"; });
+  mask("pay-cep", "00000-000");
+  mask("cc-num", "0000 0000 0000 0000 000");
+  mask("cc-val", "00/00");
+  mask("cc-cvv", "0000");
+
+  // Campo com erro: borda vermelha, mensagem logo abaixo dele e rolagem até ele (no meio da tela).
+  function invalid(id, msg) {
+    var el = $("#" + id), box = el.closest(".gj-field");
+    var note = $(".gj-error", box);
+    if (!note) {
+      note = document.createElement("span");
+      note.className = "gj-error";
+      note.id = id + "-erro";
+      box.append(note);
+    }
+    note.textContent = msg;
+    el.setAttribute("aria-invalid", "true");
+    el.setAttribute("aria-describedby", ((el.getAttribute("aria-describedby") || "").replace(note.id, "") + " " + note.id).trim());
+    el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    el.focus({ preventScroll: true });
+    return false;
+  }
+  function clearErrors() {
+    payErr.textContent = "";
+    $$("[aria-invalid]", payForm).forEach(function (el) { el.removeAttribute("aria-invalid"); });
+    $$(".gj-field .gj-error", payForm).forEach(function (n) { n.textContent = ""; });
+  }
+  // ao corrigir, o vermelho some daquele campo
+  payForm.addEventListener("input", function (e) {
+    if (e.target.getAttribute("aria-invalid") !== "true") return;
+    e.target.removeAttribute("aria-invalid");
+    var n = $(".gj-error", e.target.closest(".gj-field"));
+    if (n) n.textContent = "";
+  });
+  // Recusas do Asaas que dizem respeito a um campo: mostra no próprio campo.
+  var SERVER_FIELDS = [[/cpf/i, "pay-cpf"], [/e-?mail/i, "pay-email"], [/telefone|celular/i, "pay-tel"], [/cep/i, "pay-cep"],
+    [/n[úu]mero do endere/i, "pay-num"], [/validade|expira/i, "cc-val"], [/ccv|cvv|c[óo]digo de seguran/i, "cc-cvv"],
+    [/endere[çc]o/i, "pay-cep"], [/nome.*cart|titular/i, "cc-nome"], [/cart[ãa]o/i, "cc-num"]];
+  function serverError(msg) {
+    var card = method() === "cartao";
+    for (var i = 0; i < SERVER_FIELDS.length; i++) {
+      var id = SERVER_FIELDS[i][1];
+      if (SERVER_FIELDS[i][0].test(msg) && (card || id === "pay-cpf")) return invalid(id, msg);
+    }
+    payErr.textContent = msg;
+    payErr.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+  }
+  function validate() {
+    clearErrors();
+    if (gift.id === null && !(parseFloat(field("pay-valor").replace(",", ".")) >= 5)) return invalid("pay-valor", "Escolha um valor a partir de R$ 5.");
+    if (field("pay-nome").split(/\s+/).length < 2) return invalid("pay-nome", "Escreva o nome completo.");
+    if (field("pay-cpf").replace(/\D/g, "").length !== 11) return invalid("pay-cpf", "Confira o CPF: são 11 números.");
+    if (method() !== "cartao") return true;
+    if (!/^\S+@\S+\.\S+$/.test(field("pay-email"))) return invalid("pay-email", "Confira o e-mail.");
+    if (field("pay-tel").replace(/\D/g, "").length < 10) return invalid("pay-tel", "Coloque o celular com DDD.");
+    if (field("pay-cep").replace(/\D/g, "").length !== 8) return invalid("pay-cep", "Confira o CEP: são 8 números.");
+    if (!field("pay-num")) return invalid("pay-num", "Coloque o número do endereço.");
+    if (field("cc-num").replace(/\D/g, "").length < 13) return invalid("cc-num", "Confira o número do cartão.");
+    if (!field("cc-nome")) return invalid("cc-nome", "Escreva o nome como está no cartão.");
+    if (!/^\d{2}\s*\/\s*\d{2}(\d{2})?$/.test(field("cc-val"))) return invalid("cc-val", "Validade no formato MM/AA.");
+    if (field("cc-cvv").replace(/\D/g, "").length < 3) return invalid("cc-cvv", "Confira o CVV.");
+    return true;
+  }
+
+  payForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!validate()) return;
+    var body = {
+      presente_id: gift.id,
+      valor_centavos: gift.id === null ? Math.round(parseFloat(field("pay-valor").replace(",", ".")) * 100) : 0,
+      recado: field("pay-recado"),
+      pagador: { nome: field("pay-nome"), cpf: field("pay-cpf") }
+    };
+    if (method() === "cartao") {
+      var exp = field("cc-val").split("/").map(function (s) { return s.trim(); });
+      body.pagador.email = field("pay-email");
+      body.pagador.telefone = field("pay-tel");
+      body.pagador.cep = field("pay-cep");
+      body.pagador.numero = field("pay-num");
+      body.cartao = { numero: field("cc-num"), nome: field("cc-nome"), mes: exp[0], ano: exp[1].length === 2 ? "20" + exp[1] : exp[1], cvv: field("cc-cvv"),
+        parcelas: Number($("#cc-vezes").value) || 1 };
+    }
+    payBtn.disabled = true;
+    payErr.textContent = "";
+    var card = method() === "cartao";
+    $("[data-busy-title]", dialog).textContent = card ? "Processando pagamento" : "Gerando o Pix";
+    $("[data-busy-note]", dialog).textContent = card ? "Isso leva alguns segundos. Não feche esta janela." : "Só um instante.";
+    busy.hidden = false;
+    api.pay(invite, body).finally(function () { busy.hidden = true; }).then(function (r) {
+      if (r.pago) { showStep("done"); $("[data-step=done] button", dialog).focus(); return; }
+      $("[data-qr]", dialog).src = "data:image/png;base64," + r.pix.imagem;
+      $("[data-pix-code]", dialog).textContent = r.pix.codigo;
+      $("[data-copy]", dialog).textContent = "Copiar";
+      showStep("qr");
+      waitPix(r.id, r.expira_em_segundos);
+    }, function (err) {
+      syncMethod();
+      serverError(err.message && err.message !== "erro" ? err.message : "Não foi possível concluir agora. Tente de novo.");
+    });
+  });
+
+  // Pix: contagem regressiva + pergunta ao servidor a cada 4 s se o Asaas já confirmou.
+  // Passada a validade, o servidor cancela a cobrança e responde "expirado".
+  var qrLive = $("[data-qr-live]", dialog), renew = $("[data-renew]", dialog), qrStatus = $("[data-qr-status]", dialog);
+  var timerEl = $("[data-timer]", dialog), tick = null;
+
+  function waitPix(id, seconds) {
+    var deadline = Date.now() + seconds * 1000;
+    qrLive.hidden = false; renew.hidden = true;
+    qrStatus.textContent = "Aguardando o pagamento. Esta janela se atualiza sozinha.";
+    var stop = function () { clearInterval(poll); clearInterval(tick); };
+    var draw = function () {
+      var left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      timerEl.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+      if (!left) qrStatus.textContent = "Conferindo o pagamento…";
+    };
+    stop();
+    draw();
+    tick = setInterval(draw, 1000);
+    poll = setInterval(function () {
+      if (!dialog.open) { stop(); return; }
+      api.payStatus(invite, id).then(function (r) {
+        if (r.pago) { stop(); showStep("done"); $("[data-step=done] button", dialog).focus(); }
+        else if (r.expirado) {
+          stop();
+          qrLive.hidden = true; renew.hidden = false;
+          qrStatus.textContent = "Este código Pix expirou. Gere um novo para continuar.";
+          renew.focus();
+        }
+      }, function () {});
+    }, 4000);
+  }
+  // gera outra cobrança com os mesmos dados (nome e CPF continuam no formulário)
+  renew.addEventListener("click", function () {
+    showStep("pay");
+    payForm.requestSubmit();
+  });
 
   $("[data-copy]", dialog).addEventListener("click", function (e) {
     var btn = e.currentTarget;
@@ -379,17 +599,12 @@
       .then(function () { btn.textContent = "Copiado"; }, function () { btn.textContent = "Selecione e copie"; });
   });
 
-  $("[data-paid]", dialog).addEventListener("click", function () {
-    api.giftSent(invite, gift).then(function () {
-      $("[data-step=pay]", dialog).hidden = true;
-      $("[data-step=done]", dialog).hidden = false;
-      $("[data-step=done] button", dialog).focus();
-    }, function () {
-      alert("Não foi possível registrar agora. Tente de novo em instantes.");
-    });
-  });
-
   $$("[data-close]", dialog).forEach(function (b) { b.addEventListener("click", function () { dialog.close(); }); });
+  // depois do "Muito obrigado!": volta para a resposta, já com o presente na lista
+  dialog.addEventListener("close", function () {
+    if ($("[data-step=done]", dialog).hidden) return;
+    api.load(invite.token).then(function (inv) { invite = inv; backToAnswer(); }, backToAnswer);
+  });
 
   // ── iPhone: ao fechar o teclado, a página às vezes fica "puxada" para cima ──
   // (rolagem além do fim do conteúdo). Quando o teclado some, devolve a rolagem a um lugar válido.

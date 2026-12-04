@@ -36,12 +36,25 @@ create table if not exists presente_recebido (
   id             bigserial primary key,
   convite_id     bigint references convite(id) on delete set null,
   presente_id    bigint references presente(id) on delete set null,
-  titulo         text not null,                  -- cópia do título no momento do aviso
-  valor_centavos int,                            -- null = Pix com valor livre
+  titulo         text not null,                  -- cópia do título no momento da compra
+  valor_centavos int,
   recado         text not null default '',
-  criado_em      timestamptz not null default now(),
-  conferido      boolean not null default false
+  criado_em      timestamptz not null default now()
 );
+
+-- Pagamento pelo Asaas: cada cobrança cria uma linha "aguardando"; vira "pago" quando o
+-- cartão é aprovado ou o webhook confirma o Pix.
+alter table presente_recebido drop column if exists asaas_checkout;  -- era do Checkout (página do Asaas)
+alter table presente_recebido add column if not exists asaas_id text unique;  -- id da cobrança (pay_…)
+alter table presente_recebido add column if not exists status text not null default 'aguardando';
+alter table presente_recebido add column if not exists pago_em timestamptz;
+-- presentes do fluxo antigo (Pix avisado pelo convidado) continuam aparecendo no admin; roda uma vez, enquanto "conferido" existe
+do $$ begin
+  if exists (select 1 from information_schema.columns where table_name = 'presente_recebido' and column_name = 'conferido') then
+    update presente_recebido set status = 'pago', pago_em = criado_em where asaas_id is null;
+  end if;
+end $$;
+alter table presente_recebido drop column if exists conferido;  -- era o "já fiz o Pix" conferido à mão
 
 drop table if exists login_token;  -- era do login por link mágico
 
