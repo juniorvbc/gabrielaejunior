@@ -71,6 +71,11 @@ func main() {
 		mux.HandleFunc("GET /"+group+"/{nome}", serve)
 		mux.HandleFunc("GET /"+group+"/{nome}/", serve)
 	}
+	// /presentes/: a mesma página da confirmação, aberta direto na lista (js/confirmar.js decide pelo endereço)
+	mux.HandleFunc("GET /presentes/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-cache")
+		http.ServeFile(w, r, siteDir+"/confirmar/index.html")
+	})
 	mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// no-cache = o navegador guarda, mas confere a data a cada visita (304 se não mudou):
 		// depois de um deploy ninguém fica com CSS/JS velho.
@@ -92,6 +97,10 @@ func (a *app) routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/convite/{token}/presentes", a.presentear)
 	mux.HandleFunc("GET /api/convite/{token}/presentes/{id}", a.presenteStatus)
 	mux.HandleFunc("POST /api/asaas/webhook", a.asaasWebhook)
+	// Lista de presentes aberta (/presentes/): mesmas rotas, sem convite
+	mux.HandleFunc("GET /api/presentes", a.presentes)
+	mux.HandleFunc("POST /api/presentes", a.presentear)
+	mux.HandleFunc("GET /api/presentes/{id}", a.presenteStatus)
 
 	// Admin (senha única → sessão por cookie)
 	mux.HandleFunc("POST /api/admin/login", a.login)

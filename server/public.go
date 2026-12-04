@@ -172,14 +172,19 @@ type presenteJSON struct {
 	Imagem        string `json:"imagem"`
 }
 
-// presentes: a trava fica aqui no servidor — só convite com resposta recebe a lista.
-func (a *app) presentes(w http.ResponseWriter, r *http.Request) {
-	_, c, ok := a.withConvite(w, r)
-	if !ok {
-		return
+// giftConvite: em /api/convite/{token}/presentes… o presente fica ligado ao convite;
+// em /api/presentes… (lista aberta, sem convite) fica sem.
+func (a *app) giftConvite(w http.ResponseWriter, r *http.Request) (*int64, bool) {
+	if r.PathValue("token") == "" {
+		return nil, true
 	}
-	if c.RespondidoEm == nil {
-		fail(w, http.StatusForbidden, "Responda o convite para ver a lista.")
+	id, _, ok := a.withConvite(w, r)
+	return &id, ok
+}
+
+// presentes: a lista é aberta; qualquer pessoa pode presentear, com ou sem convite.
+func (a *app) presentes(w http.ResponseWriter, r *http.Request) {
+	if _, ok := a.giftConvite(w, r); !ok {
 		return
 	}
 	rows, err := a.db.Query(r.Context(),
@@ -202,12 +207,8 @@ func (a *app) presentes(w http.ResponseWriter, r *http.Request) {
 // presentear: cobra o presente pelo Asaas sem sair do site. O valor vem do banco (ou do convidado, se livre).
 // Pix devolve o QR Code (o pagamento só conta quando o webhook confirmar); cartão já volta aprovado ou recusado.
 func (a *app) presentear(w http.ResponseWriter, r *http.Request) {
-	id, c, ok := a.withConvite(w, r)
+	id, ok := a.giftConvite(w, r)
 	if !ok {
-		return
-	}
-	if c.RespondidoEm == nil {
-		fail(w, http.StatusForbidden, "Responda o convite antes.")
 		return
 	}
 	if a.cfg.asaas.key == "" {
@@ -268,8 +269,8 @@ func (a *app) presentear(w http.ResponseWriter, r *http.Request) {
 
 	var rid int64
 	err := a.db.QueryRow(r.Context(),
-		`insert into presente_recebido (convite_id, presente_id, titulo, valor_centavos, recado) values ($1, $2, $3, $4, $5) returning id`,
-		id, in.PresenteID, titulo, valor, clip(in.Recado, 2000)).Scan(&rid)
+		`insert into presente_recebido (convite_id, presente_id, titulo, valor_centavos, recado, de) values ($1, $2, $3, $4, $5, $6) returning id`,
+		id, in.PresenteID, titulo, valor, clip(in.Recado, 2000), p.Nome).Scan(&rid)
 	if err != nil {
 		serverError(w, err)
 		return
@@ -329,14 +330,15 @@ const pixValidade = 30 * time.Minute
 // presenteStatus: a tela do Pix pergunta a cada poucos segundos se o webhook já confirmou.
 // Passada a validade, cancela a cobrança no Asaas (que recusa apagar o que já foi pago) e responde "expirado".
 func (a *app) presenteStatus(w http.ResponseWriter, r *http.Request) {
-	id, _, ok := a.withConvite(w, r)
+	// ponytail: sem convite, qualquer um que chute o id vê só "pago/expirado" daquele presente; um segredo por cobrança se isso importar
+	id, ok := a.giftConvite(w, r)
 	if !ok {
 		return
 	}
 	var rid int64
 	var status, asaasID string
 	var criado time.Time
-	err := a.db.QueryRow(r.Context(), `select id, status, coalesce(asaas_id, ''), criado_em from presente_recebido where id = $1 and convite_id = $2`,
+	err := a.db.QueryRow(r.Context(), `select id, status, coalesce(asaas_id, ''), criado_em from presente_recebido where id = $1 and convite_id is not distinct from $2`,
 		r.PathValue("id"), id).Scan(&rid, &status, &asaasID, &criado)
 	if errors.Is(err, pgx.ErrNoRows) {
 		fail(w, http.StatusNotFound, "Pagamento não encontrado.")

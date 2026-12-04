@@ -48,6 +48,7 @@ alter table presente_recebido drop column if exists asaas_checkout;  -- era do C
 alter table presente_recebido add column if not exists asaas_id text unique;  -- id da cobrança (pay_…)
 alter table presente_recebido add column if not exists status text not null default 'aguardando';
 alter table presente_recebido add column if not exists pago_em timestamptz;
+alter table presente_recebido add column if not exists de text not null default '';  -- nome de quem pagou (a lista é aberta, nem sempre há convite)
 -- presentes do fluxo antigo (Pix avisado pelo convidado) continuam aparecendo no admin; roda uma vez, enquanto "conferido" existe
 do $$ begin
   if exists (select 1 from information_schema.columns where table_name = 'presente_recebido' and column_name = 'conferido') then

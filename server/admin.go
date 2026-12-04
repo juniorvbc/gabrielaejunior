@@ -278,7 +278,7 @@ type recebidoJSON struct {
 // adminPresentes: só os pagos (confirmados pelo webhook do Asaas), mais recentes primeiro.
 func (a *app) adminPresentes(w http.ResponseWriter, r *http.Request) {
 	rows, err := a.db.Query(r.Context(), `
-		select pr.id, pr.criado_em, pr.pago_em, coalesce(c.nome, '—'), pr.titulo, pr.valor_centavos, pr.recado
+		select pr.id, pr.criado_em, pr.pago_em, coalesce(nullif(pr.de, ''), c.nome, '—'), pr.titulo, pr.valor_centavos, pr.recado
 		from presente_recebido pr left join convite c on c.id = pr.convite_id
 		where pr.status = 'pago'
 		order by pr.pago_em desc`)

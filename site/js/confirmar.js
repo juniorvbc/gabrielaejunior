@@ -32,6 +32,7 @@
     };
   }
   var base = function (token) { return "/api/convite/" + encodeURIComponent(token); };
+  var scope = function (invite) { return invite ? base(invite.token) : "/api"; };
 
   var api = {
     load: function (token) {
@@ -49,9 +50,9 @@
         restricao: invite.restr, recado: invite.msg
       }).then(function (c) { return toInvite(invite.token, c); });
     },
-    // o servidor só entrega a lista para convite com resposta
+    // a lista é aberta: sem convite (/presentes/ direto), o presente vai sem convite ligado
     gifts: function (invite) {
-      return request("GET", base(invite.token) + "/presentes").then(function (r) {
+      return request("GET", scope(invite) + "/presentes").then(function (r) {
         return {
           free: { id: null, title: "Presente com valor livre", value: "Você escolhe o valor" },
           list: r.presentes.map(function (g) {
@@ -62,10 +63,10 @@
     },
     // cobra pelo Asaas: Pix devolve o QR Code; cartão já volta pago (ou erro)
     pay: function (invite, body) {
-      return request("POST", base(invite.token) + "/presentes", body);
+      return request("POST", scope(invite) + "/presentes", body);
     },
     payStatus: function (invite, id) {
-      return request("GET", base(invite.token) + "/presentes/" + id);
+      return request("GET", scope(invite) + "/presentes/" + id);
     }
   };
 
@@ -323,7 +324,10 @@
   // ── Presentes ─────────────────────────────────────────────────────────
   var gift = null, freeGift = null;
 
-  $("[data-gifts]", status).addEventListener("click", function () {
+  // /presentes/: abre direto na lista, com ou sem convite
+  var direct = /^\/presentes/.test(location.pathname);
+  $("[data-gifts]", status).addEventListener("click", function () { showGifts(); });
+  function showGifts() {
     api.gifts(invite).then(function (gifts) {
       freeGift = gifts.free;
       var grid = $("[data-gift-grid]", giftsBox);
@@ -348,8 +352,11 @@
         $("button", card).addEventListener("click", function () { openPix(g); });
         grid.append(card);
       });
-      var first = invite.people[0] ? invite.people[0].name.split(" ")[0] : "";
-      $("[data-hello]", giftsBox).textContent = first && first.charAt(0) !== "[" ? "Obrigado por responder, " + first + "." : "Obrigado por responder.";
+      var answered = invite && invite.answeredAt;
+      var first = answered && invite.people[0] ? invite.people[0].name.split(" ")[0] : "";
+      $("[data-hello]", giftsBox).textContent = !answered ? "" :
+        first && first.charAt(0) !== "[" ? "Obrigado por responder, " + first + "." : "Obrigado por responder.";
+      $("[data-back]", giftsBox).hidden = direct;
       smooth(function () {
         titleBox.hidden = true;
         stage.hidden = true;
@@ -362,7 +369,7 @@
     }, function () {
       alert("Não foi possível abrir a lista agora. Tente de novo em instantes.");
     });
-  });
+  }
 
   $("[data-back]", giftsBox).addEventListener("click", backToAnswer);
   function backToAnswer() {
@@ -398,6 +405,9 @@
     clearErrors();
     // dados do cartão nunca ficam na tela entre um presente e outro
     ["cc-num", "cc-nome", "cc-val", "cc-cvv"].forEach(function (id) { $("#" + id).value = ""; });
+    // veio pelo convite: o nome já vem preenchido (dá para trocar)
+    var who = invite && invite.people[0] ? invite.people[0].name : "";
+    if (!$("#pay-nome").value && who.charAt(0) !== "[") $("#pay-nome").value = who;
     syncReady();
     showStep("pay");
     dialog.showModal();
@@ -602,7 +612,7 @@
   $$("[data-close]", dialog).forEach(function (b) { b.addEventListener("click", function () { dialog.close(); }); });
   // depois do "Muito obrigado!": volta para a resposta, já com o presente na lista
   dialog.addEventListener("close", function () {
-    if ($("[data-step=done]", dialog).hidden) return;
+    if ($("[data-step=done]", dialog).hidden || direct || !invite) return;
     api.load(invite.token).then(function (inv) { invite = inv; backToAnswer(); }, backToAnswer);
   });
 
@@ -626,7 +636,13 @@
   var remembered = null;
   try { remembered = localStorage.getItem(REMEMBER); } catch (e) {}
   var token = fromLink || remembered;
-  if (token) {
+  if (direct) {
+    // lista aberta: o convite salvo neste aparelho (se houver) só preenche o nome e liga o presente a ele
+    document.title = "Lista de presentes · Gabriela e Junior";
+    titleBox.hidden = stage.hidden = tips.hidden = cue.hidden = true;
+    var open = function (inv) { invite = inv || null; showGifts(); };
+    if (remembered) api.load(remembered).then(open, function () { open(null); }); else open(null);
+  } else if (token) {
     if (fromLink) history.replaceState(null, "", location.pathname); // o token não fica no histórico/compartilhamentos
     setBusy(true);
     api.load(token).then(function (inv) {
