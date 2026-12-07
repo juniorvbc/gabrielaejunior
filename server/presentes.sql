@@ -7,8 +7,8 @@
 -- 9316989, 36863743, 6550860, 6567428,
 -- 6603474, 12673656, 36720624, 6337032,
 -- 33808637, 12911212, 6013492, 4760316, 7062061, 28550546.
--- Ivete: Wikimedia Commons, "Ivete Sangalo in 2016 (5)", domínio público. Léo Santana: Wikimedia Commons,
--- "2023-10-08 Show Léo Santana LII Expofeira do Amapá 04", CC BY 3.0: o crédito no fim da lista (confirmar/index.html) é obrigatório.
+-- Ivete: Wikimedia Commons, "Ivete Sangalo in 2016 (5)", domínio público. Léo Santana: foto genérica de show,
+-- Pexels 13230800 (as fotos dele no Commons exigem crédito na página).
 begin;
 create temp table novo (ordem int, titulo text, descricao text, valor_centavos int, imagem text) on commit drop;
 insert into novo values
@@ -39,7 +39,7 @@ insert into novo values
   (240, 'Kit de skincare para o casal', 'Para o casal ficar ainda mais bonito.', 30000, '/fotos/presentes/kit-skincare.webp'),
   (250, 'Curso de fotografia para Junior', 'Para ele aprender a tirar fotos nas viagens.', 95000, '/fotos/presentes/curso-fotografia.webp'),
   (260, 'Vaquinha para Ivete tocar', 'Faltam só alguns milhões. Se não der, a playlist dela está garantida.', 30000, '/fotos/presentes/ivete-sangalo.webp'),
-  (270, 'Vaquinha para Léo Santana tocar', 'Se a meta não bater, o noivo assume a coreografia.', 30000, '/fotos/presentes/leo-santana.webp');
+  (270, 'Vaquinha para Léo Santana tocar', 'Se a meta não bater, o noivo assume a coreografia.', 30000, '/fotos/presentes/vaquinha-leo-santana.webp');
 update presente p set descricao = n.descricao, valor_centavos = n.valor_centavos, imagem = n.imagem, ordem = n.ordem
   from novo n where p.titulo = n.titulo;
 insert into presente (titulo, descricao, valor_centavos, imagem, ordem)
