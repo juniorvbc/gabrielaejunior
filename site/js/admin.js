@@ -26,6 +26,7 @@
   // ── Formatação ────────────────────────────────────────────────────────
   var brl = function (c) { return (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); };
   var date = function (iso) { return iso ? new Date(iso).toLocaleDateString("pt-BR") : "—"; };
+  var plain = function (s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }; // busca sem acento
   var local = function (d) { return d.length >= 12 && d.indexOf("55") === 0 ? d.slice(2) : d; }; // tira o DDI
   function phone(d) {
     d = local(d || "");
@@ -143,9 +144,9 @@
     $("[data-st=bar]").style.setProperty("--value", pct + "%");
     $(".gj-progress").setAttribute("aria-valuenow", pct);
 
-    var q = $("#adm-busca").value.trim().toLowerCase();
+    var q = plain($("#adm-busca").value.trim());
     var shown = invites.filter(function (c) {
-      if (q && (c.nome + " " + c.pessoas.map(function (p) { return p.nome; }).join(" ")).toLowerCase().indexOf(q) === -1) return false;
+      if (q && plain(c.nome + " " + c.pessoas.map(function (p) { return p.nome; }).join(" ")).indexOf(q) === -1) return false;
       var s = status(c);
       if (filter === "conf") return s === "conf" || s === "parc";
       return filter === "todos" || s === filter;

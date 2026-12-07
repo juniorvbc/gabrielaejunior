@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -31,7 +32,7 @@ type dadoJSON struct {
 	ValorCentavos int    `json:"valor_centavos"`
 }
 
-// busca: nome completo de alguém do convite, ou o WhatsApp. Devolve só o token.
+// busca: nome completo de alguém do convite, nome do convite ("Família Souza") ou o WhatsApp. Devolve só o token.
 // Nome exato (sem acento/maiúscula) para não virar lista de convidados por prefixo.
 func (a *app) busca(w http.ResponseWriter, r *http.Request) {
 	if !a.busy.allow("busca:"+clientIP(r), 10, time.Minute) {
@@ -46,14 +47,19 @@ func (a *app) busca(w http.ResponseWriter, r *http.Request) {
 
 	var token string
 	var err error
-	if d := digits(in.Q); len(d) >= 10 {
+	if d, nome := digits(in.Q), normalize(in.Q); len(d) >= 10 {
 		// compara os 8 últimos dígitos: ignora DDI, DDD com zero e o 9 extra
 		err = a.db.QueryRow(r.Context(),
 			`select token from convite where right(telefone, 8) = right($1, 8) order by id limit 1`, d).Scan(&token)
+	} else if nome == "" {
+		err = pgx.ErrNoRows
 	} else {
 		err = a.db.QueryRow(r.Context(),
 			`select c.token from pessoa p join convite c on c.id = p.convite_id where p.nome_busca = $1 order by c.id limit 1`,
-			normalize(in.Q)).Scan(&token)
+			nome).Scan(&token)
+		if errors.Is(err, pgx.ErrNoRows) {
+			token, err = a.conviteByNome(r.Context(), nome)
+		}
 	}
 	if errors.Is(err, pgx.ErrNoRows) {
 		fail(w, http.StatusNotFound, "não encontrado")
@@ -64,6 +70,38 @@ func (a *app) busca(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"token": token})
+}
+
+// conviteByNome: só vale se o nome leva a um único convite; com dois "Família Souza", não dá para saber qual abrir.
+// Olha as pessoas de novo porque nome_busca pode ter sido gravado por uma versão antiga de normalize.
+// ponytail: lê todos os convites e compara aqui; uma coluna nome_busca se passarem de alguns milhares
+func (a *app) conviteByNome(ctx context.Context, nome string) (string, error) {
+	rows, err := a.db.Query(ctx, `select nome, token from convite union select p.nome, c.token from pessoa p join convite c on c.id = p.convite_id`)
+	if err != nil {
+		return "", err
+	}
+	defer rows.Close()
+	found := ""
+	for rows.Next() {
+		var n, token string
+		if err := rows.Scan(&n, &token); err != nil {
+			return "", err
+		}
+		if normalize(n) != nome || token == found {
+			continue
+		}
+		if found != "" {
+			return "", pgx.ErrNoRows
+		}
+		found = token
+	}
+	if err := rows.Err(); err != nil {
+		return "", err
+	}
+	if found == "" {
+		return "", pgx.ErrNoRows
+	}
+	return found, nil
 }
 
 func (a *app) loadConvite(ctx context.Context, token string) (int64, conviteJSON, error) {
@@ -373,9 +411,18 @@ var unaccent = strings.NewReplacer(
 	"ç", "c", "ñ", "n",
 )
 
-// normalize: "  Ana  Lúcia " → "ana lucia"
+// normalize: "  Ana  LÚCIA Sant'Ana-Reis " → "ana lucia santana reis"
 func normalize(s string) string {
-	return unaccent.Replace(strings.Join(strings.Fields(strings.ToLower(s)), " "))
+	s = strings.Map(func(r rune) rune {
+		switch {
+		case unicode.IsLetter(r), unicode.IsDigit(r):
+			return r
+		case unicode.Is(unicode.Mn, r), strings.ContainsRune("'’‘`´.", r): // Mn: acento separado da letra (texto colado do Mac)
+			return -1
+		}
+		return ' '
+	}, unaccent.Replace(strings.ToLower(s)))
+	return strings.Join(strings.Fields(s), " ")
 }
 
 func digits(s string) string {
