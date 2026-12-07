@@ -54,6 +54,8 @@ a:hover { color: var(--gj-link-hover); }
   outline: 2px solid var(--gj-focus);
   outline-offset: 3px;
 }
+/* título focado pelo script (para o leitor de tela), não é clicável: sem anel */
+:is(h1, h2, h3)[tabindex="-1"]:focus-visible { outline: none; }
 
 ::selection { background: var(--gj-sage-300); color: var(--gj-olive-900); }
 
