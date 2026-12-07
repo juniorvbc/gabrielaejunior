@@ -32,6 +32,8 @@ create table if not exists presente (
   ordem          int not null default 0
 );
 
+alter table presente add column if not exists descricao text not null default '';
+
 create table if not exists presente_recebido (
   id             bigserial primary key,
   convite_id     bigint references convite(id) on delete set null,

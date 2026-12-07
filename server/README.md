@@ -42,12 +42,6 @@ Teste local: `ASAAS_URL=https://api-sandbox.asaas.com/v3` com a chave do sandbox
 
 ## Lista de presentes
 
-Ainda não há tela para cadastrar presentes: insira direto no banco (console da Railway → Postgres → Query):
-
-```sql
-insert into presente (titulo, valor_centavos, imagem, ordem) values
-  ('Jantar na lua de mel', 35000, '', 1),
-  ('Passeio de barco', 28000, '', 2);
-```
+Ainda não há tela para cadastrar presentes: edite `server/presentes.sql`. O servidor aplica o arquivo a cada início (local e na Railway), então basta reiniciar ou fazer o deploy.
 
 `imagem` é um caminho dentro de `site/` (ex.: `/fotos/presentes/jantar.jpg`); vazio mostra o espaço reservado.

@@ -168,6 +168,7 @@ func (a *app) responder(w http.ResponseWriter, r *http.Request) {
 type presenteJSON struct {
 	ID            int64  `json:"id"`
 	Titulo        string `json:"titulo"`
+	Descricao     string `json:"descricao"`
 	ValorCentavos int    `json:"valor_centavos"`
 	Imagem        string `json:"imagem"`
 }
@@ -188,14 +189,14 @@ func (a *app) presentes(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rows, err := a.db.Query(r.Context(),
-		`select id, titulo, valor_centavos, imagem from presente where ativo order by ordem, id`)
+		`select id, titulo, descricao, valor_centavos, imagem from presente where ativo order by ordem, id`)
 	if err != nil {
 		serverError(w, err)
 		return
 	}
 	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (presenteJSON, error) {
 		var p presenteJSON
-		return p, row.Scan(&p.ID, &p.Titulo, &p.ValorCentavos, &p.Imagem)
+		return p, row.Scan(&p.ID, &p.Titulo, &p.Descricao, &p.ValorCentavos, &p.Imagem)
 	})
 	if err != nil {
 		serverError(w, err)

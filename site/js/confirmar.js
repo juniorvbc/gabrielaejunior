@@ -56,7 +56,7 @@
         return {
           free: { id: null, title: "Presente com valor livre", value: "Você escolhe o valor" },
           list: r.presentes.map(function (g) {
-            return { id: g.id, title: g.titulo, value: brl(g.valor_centavos), cents: g.valor_centavos, image: g.imagem };
+            return { id: g.id, title: g.titulo, text: g.descricao, value: g.valor_centavos ? brl(g.valor_centavos) : "[VALOR]", cents: g.valor_centavos, image: g.imagem };
           })
         };
       });
@@ -336,7 +336,7 @@
         var card = document.createElement("article");
         card.className = "gj-card gj-gift gj-enter";
         card.innerHTML = '<div class="gj-frame gj-frame--arch"></div>' +
-          '<h2 class="gj-h3 gj-gift__title"></h2><span class="gj-gift__value"></span>' +
+          '<h2 class="gj-h3 gj-gift__title"></h2><p class="gj-gift__text"></p><span class="gj-gift__value"></span>' +
           '<button class="gj-btn gj-btn--secondary gj-btn--block" type="button">Presentear</button>';
         var frame = $(".gj-frame", card);
         if (g.image) {
@@ -348,6 +348,8 @@
           frame.dataset.label = "Imagem";
         }
         $(".gj-gift__title", card).textContent = g.title;
+        if (g.text) $(".gj-gift__text", card).textContent = g.text;
+        else $(".gj-gift__text", card).remove();
         $(".gj-gift__value", card).textContent = g.value;
         $("button", card).addEventListener("click", function () { openPix(g); });
         grid.append(card);

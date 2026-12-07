@@ -22,6 +22,9 @@ import (
 //go:embed schema.sql
 var schema string
 
+//go:embed presentes.sql
+var presentesSQL string
+
 type config struct {
 	baseURL       string
 	adminPassword string // ADMIN_PASSWORD; vazio = login do admin desligado
@@ -43,6 +46,9 @@ func main() {
 	}
 	if _, err := db.Exec(ctx, schema); err != nil {
 		log.Fatal("schema: ", err)
+	}
+	if _, err := db.Exec(ctx, presentesSQL); err != nil {
+		log.Fatal("presentes: ", err)
 	}
 
 	baseURL := strings.TrimRight(env("BASE_URL", "http://localhost:8080"), "/")
