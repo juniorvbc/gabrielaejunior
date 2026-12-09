@@ -27,8 +27,7 @@
 
   <main class="rsvp">
     <div class="rsvp__title gj-enter" id="titulo">
-      <span class="gj-overline">Confirmação de presença</span>
-      <h1 class="gj-capital" aria-label="Seu convite"><span aria-hidden="true">S</span><span aria-hidden="true">eu convite</span></h1>
+      <h1 class="gj-capital" aria-label="Confirmação de presença"><span aria-hidden="true">C</span><span aria-hidden="true">onfirmação de presença</span></h1>
     </div>
 
     <div class="stage" id="palco">
@@ -68,13 +67,9 @@
             <span class="sheet__seats" data-seats></span>
           </div>
           <fieldset class="gj-fieldset">
-            <legend class="gj-label">Quem vem?</legend>
+            <legend class="gj-sr-only">Quem vem?</legend>
             <div data-people></div>
           </fieldset>
-          <div class="gj-field">
-            <label class="gj-label" for="restr">Restrição alimentar <span class="gj-label__optional">(opcional)</span></label>
-            <input class="gj-input" id="restr" name="restr" type="text" placeholder="Ex.: vegetariano, sem glúten">
-          </div>
           <div class="gj-field">
             <label class="gj-label" for="msg">Um recado para os noivos <span class="gj-label__optional">(opcional)</span></label>
             <textarea class="gj-textarea" id="msg" name="msg" rows="3"></textarea>
@@ -97,7 +92,6 @@
           </div>
           <div class="answer-rows" data-rows></div>
           <div class="gj-grid answer-extra">
-            <div><span class="gj-overline">Restrição</span><span data-restr></span></div>
             <div><span class="gj-overline">Recado</span><span data-msg style="font-style: italic"></span></div>
           </div>
           <div class="answer-gifts" data-given hidden>

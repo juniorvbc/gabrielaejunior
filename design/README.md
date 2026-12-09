@@ -57,9 +57,9 @@ busca ──(encontrou)──► [animação do envelope] ──► form (nunca 
                                                 └► status (já respondeu) ──alterar──► form ──salvar──► status
 busca ──(não encontrou)──► mensagem de erro com contato
 ```
-- **busca**: título "Seu convite", envelope fechado flutuando, campo "Seu nome completo ou WhatsApp", botão "Encontrar meu convite", "Responda até `[DATA LIMITE]`".
-- **form**: nº de lugares (nome do convite só para leitor de tela), por pessoa "Vou, com alegria" / "Não poderei" (obrigatório para todos),
-  restrição alimentar e recado (opcionais). Erro se faltar resposta de alguém.
+- **busca**: título "Confirmação de presença", envelope fechado flutuando, campo "Seu nome completo ou WhatsApp", botão "Encontrar meu convite", "Responda até `[DATA LIMITE]`".
+- **form**: nº de lugares (nome do convite só para leitor de tela), por pessoa "Confirmo presença" / "Não poderei" (obrigatório para todos),
+  recado (opcional). Erro se faltar resposta de alguém.
 - **status**: "Obrigado!" (logo após enviar), "Sua resposta", lista pessoa → VAI / NÃO VAI, restrição, recado, "Respondido em dd/mm/aaaa. Dá para alterar até `[DATA LIMITE]`.",
   botões **Ver lista de presentes** e **Alterar resposta**.
 - **presentes**: só depois de existir resposta (qualquer uma). Grade de presentes + "Pix com valor livre". Modal Pix: QR, copia-e-cola, "Já fiz o Pix" → agradecimento (gera um aviso para conferência no admin).

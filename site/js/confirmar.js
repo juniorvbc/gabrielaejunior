@@ -198,7 +198,7 @@
 
     $("[data-invite-name]", formRsvp).textContent = invite.name;
     var n = invite.people.length;
-    $("[data-seats]", formRsvp).textContent = n + (n === 1 ? " lugar reservado" : " lugares reservados") + " para vocês";
+    $("[data-seats]", formRsvp).textContent = n + (n === 1 ? " lugar reservado" : " lugares reservados");
 
     var box = $("[data-people]", formRsvp);
     box.textContent = "";
@@ -213,7 +213,7 @@
       row.setAttribute("aria-labelledby", name.id);
       var choices = document.createElement("div");
       choices.className = "gj-person__choices";
-      [[true, "Vou, com alegria", "gj-choice"], [false, "Não poderei", "gj-choice gj-choice--decline"]].forEach(function (c) {
+      [[true, "Confirmo presença", "gj-choice"], [false, "Não poderei", "gj-choice gj-choice--decline"]].forEach(function (c) {
         var label = document.createElement("label");
         label.className = c[2];
         var input = document.createElement("input");
@@ -231,7 +231,6 @@
       box.append(row);
     });
 
-    formRsvp.restr.value = invite.restr || "";
     formRsvp.msg.value = invite.msg || "";
     $("[data-cancel]", formRsvp).textContent = editing ? "Cancelar alteração" : "Não é o meu convite";
     $("[data-submit]", formRsvp).textContent = editing ? "Salvar alteração" : "Enviar resposta";
@@ -252,7 +251,7 @@
     }
     var btn = $("[data-submit]", formRsvp);
     btn.disabled = true;
-    api.save(Object.assign({}, invite, { people: people, restr: formRsvp.restr.value.trim(), msg: formRsvp.msg.value.trim() }))
+    api.save(Object.assign({}, invite, { people: people, msg: formRsvp.msg.value.trim() }))
       .then(function (saved) {
         invite = saved;
         editing = false;
@@ -294,7 +293,6 @@
       row.append(name, badge);
       rows.append(row);
     });
-    $("[data-restr]", status).textContent = invite.restr || "—";
     $("[data-msg]", status).textContent = invite.msg || "—";
     $("[data-answered]", status).textContent = invite.answeredAt;
 
