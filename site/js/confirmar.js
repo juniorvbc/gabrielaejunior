@@ -196,7 +196,6 @@
     formRsvp.hidden = false;
     rsvpErr.textContent = "";
 
-    $("[data-overline]", formRsvp).textContent = editing ? "Alterar resposta" : "Você foi convidado";
     $("[data-invite-name]", formRsvp).textContent = invite.name;
     var n = invite.people.length;
     $("[data-seats]", formRsvp).textContent = n + (n === 1 ? " lugar reservado" : " lugares reservados") + " para vocês";

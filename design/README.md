@@ -58,7 +58,7 @@ busca ──(encontrou)──► [animação do envelope] ──► form (nunca 
 busca ──(não encontrou)──► mensagem de erro com contato
 ```
 - **busca**: título "Seu convite", envelope fechado flutuando, campo "Seu nome completo ou WhatsApp", botão "Encontrar meu convite", "Responda até `[DATA LIMITE]`".
-- **form**: "Você foi convidado" / "Alterar resposta", nome do convite, nº de lugares, por pessoa "Vou, com alegria" / "Não poderei" (obrigatório para todos),
+- **form**: nº de lugares (nome do convite só para leitor de tela), por pessoa "Vou, com alegria" / "Não poderei" (obrigatório para todos),
   restrição alimentar e recado (opcionais). Erro se faltar resposta de alguém.
 - **status**: "Obrigado!" (logo após enviar), "Sua resposta", lista pessoa → VAI / NÃO VAI, restrição, recado, "Respondido em dd/mm/aaaa. Dá para alterar até `[DATA LIMITE]`.",
   botões **Ver lista de presentes** e **Alterar resposta**.
