@@ -83,14 +83,14 @@ Com `prefers-reduced-motion`: pula direto para o resultado. **Recomendado:** lem
 - "Queridas madrinhas" + boas-vindas, data e local.
 - Pedido: vestido em tons de verde, modelo livre ("…O importante é você se sentir confortável e linda!").
 - Paleta (escuro → claro): Musgo profundo `#23321B` · Verde floresta `#2B4633` · Verde musgo `#354A29` · Verde oliva `#4E623D` · Musgo suave `#688164`. "Qualquer tom dentro dessa faixa vale."
-- Chegada **15h** (cerimônia 16h) · Local com link do mapa.
+- Chegada **15h30** (cerimônia 16h) · Local com link do mapa.
 - Contato: "Qualquer dúvida, fala comigo" → **Gabriela**, `https://wa.me/5571999260353`, (71) 99926-0353.
 
 ## 5. Padrinhos (`/padrinhos`)
 - "Queridos padrinhos" + boas-vindas, data e local.
 - **Terno cinza claro** (amostra `#C9CAC5`). Junior está negociando desconto de aluguel numa loja; ideia: todos alugam no mesmo lugar para manter tom e corte.
   Placeholders: loja/endereço/condição; gravata, camisa e sapato.
-- Chegada **15h** · Local com link do mapa.
+- Chegada **15h30** · Local com link do mapa.
 - Contato: "Qualquer dúvida, fala comigo" → **Junior**, `https://wa.me/5574981119681`, (74) 98111-9681.
 
 ## 6. Admin (`/admin`)
