@@ -46,7 +46,7 @@
     var you = people.length > 1 ? "vocês" : "você";
     return "Oi, " + (names(people) || "*" + c.nome + "*") + "!\n\n" +
       "Com muita alegria, convidamos " + you + " para o nosso casamento: sábado, 13 de março de 2027, às 16h, na Casa Baluarte, em Salvador.\n\n" +
-      "No site estão todos os detalhes e a confirmação de presença, até 13 de fevereiro:\n" +
+      "No site estão todos os detalhes e a confirmação de presença, que deve ser feita até 13 de fevereiro para que possamos organizar tudo da melhor forma possível:\n" +
       location.origin + "/?c=" + c.token + "\n\n" +
       "Vai ser uma alegria ter " + you + " com a gente!\nGabriela e Junior";
   }
