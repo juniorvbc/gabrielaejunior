@@ -10,14 +10,16 @@ Ensaio na praia, em Salvador. Originais (4000 × 2670, ~1,5 MB cada) ficam fora 
 - `hero/hero-mobile.jpg` (1080 × 1920, ~300 KB): GJ (18) recortada em retrato, centrada no casal.
 - `web/gj-01.jpg … gj-26.jpg`: todas as fotos a 1600 px no lado maior (~240 KB cada), sem recorte. O recorte é feito no CSS com `object-fit: cover` + `object-position`.
 
+`site/fotos/ensaio/gj-NNN.jpg`: fotos do ensaio completo (praia, prédio modernista e Pelourinho) a 1600 px; NNN é o número do original em `~/Downloads/Gabriela e Júnior/Photos/GJ (NNN).jpg`. A galeria "Momentos" tem 18 slides; a ordem e os recortes ficam em `site/index.html`.
+
 ## Onde cada uma entra (design no canvas "Site do casamento")
 
 | Seção | Foto | Moldura | `object-position` sugerido |
 |---|---|---|---|
 | Abertura (tela cheia) | GJ (18) | — | `54% 60%` (desktop) |
 | História · 1º momento | GJ (10) — mãos sob a árvore | oval | `50% 45%` |
-| História · 2º momento | GJ (25) — abraço sorrindo | arco | `72% 50%` |
-| História · 3º momento | GJ (5) — abraço com a aliança | oval | `55% 50%` |
+| História · 2º momento | `site/fotos/ensaio/gj-118.jpg` — ela olhando para ele, sol entre as folhas | arco | `55% 45%` |
+| História · 3º momento | `site/fotos/ensaio/gj-156.jpg` — abraço com a aliança | oval | `68% 50%` |
 | Momentos 1 (duo) | `paris/paris-torre-1.jpg` + `paris/paris-torre-2.jpg` | arco + retângulo | centro |
 | Momentos 2 (wide) | GJ (2) — beijo na testa na beira do mar | tela cheia | `72% 60%` |
 | Momentos 3 (arch) | `paris/paris-arcos-2.jpg` — abraço sob as arcadas | arco | `62% 50%` |
