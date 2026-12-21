@@ -157,10 +157,7 @@ html:has(.site-nav) { scroll-padding-top: calc(var(--gj-touch-min) + 2 * var(--g
 }
 .reminder { display: flex; align-items: center; gap: 6px; font-size: 0.8125rem; line-height: 1.3; color: var(--gj-text); white-space: nowrap; }
 .reminder svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--gj-olive-700); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 760px) { /* celular: uma linha que rola para o lado */
-  .reminders__list { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scroll-snap-type: x proximity; max-width: 100%; padding-bottom: var(--gj-space-2); }
-  .reminder { scroll-snap-align: start; }
-}
+@media (max-width: 760px) { .reminder { white-space: normal; } } /* celular: quebra em mais linhas */
 .venue { width: 100%; display: flex; flex-wrap: wrap; border: var(--gj-border); background: var(--gj-paper); }
 .venue .gj-frame { flex: 1 1 360px; min-height: 320px; aspect-ratio: auto; }
 .venue .gj-frame > img { position: absolute; inset: 0; object-position: 62% 45%; }
