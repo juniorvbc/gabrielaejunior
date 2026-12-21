@@ -226,6 +226,7 @@
 .gj-badge--success { background: var(--gj-success-bg); color: var(--gj-success); }
 .gj-badge--pending { border-color: var(--gj-sage-300); color: var(--gj-olive-700); }
 .gj-badge--declined { background: #EFE5E5; color: var(--gj-rose-text); }
+.gj-badge--invited { background: var(--gj-olive-700); color: var(--gj-paper); font-weight: 500; }
 
 /* ══ Cartões ════════════════════════════════════════════════════ */
 .gj-card {

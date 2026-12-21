@@ -486,6 +486,7 @@ address { font-style: normal; }
 .adm-file:focus-within { outline: 2px solid var(--gj-focus); outline-offset: 3px; }
 .adm-right { text-align: right !important; white-space: nowrap; }
 .adm-right a { margin-right: var(--gj-space-4); font-weight: 400; }
+.adm-right a.adm-sent { font-weight: 500; color: var(--gj-olive-700); } /* convite já enviado */
 .gj-table td.adm-name { font-weight: 400; color: var(--gj-olive-900); }
 .gj-table td.adm-note { max-width: 280px; font-style: italic; }
 .adm-empty { margin: 0; padding: var(--gj-space-6); text-align: center; }

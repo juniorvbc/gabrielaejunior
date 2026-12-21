@@ -46,7 +46,7 @@
     var you = people.length > 1 ? "vocês" : "você";
     return "Oi, " + (names(people) || "*" + c.nome + "*") + "!\n\n" +
       "Com muita alegria, convidamos " + you + " para o nosso casamento: sábado, 13 de março de 2027, às 16h, na Casa Baluarte, em Salvador.\n\n" +
-      "No site estão todos os detalhes e a confirmação de presença, até 1º de março:\n" +
+      "No site estão todos os detalhes e a confirmação de presença, até 13 de fevereiro:\n" +
       location.origin + "/?c=" + c.token + "\n\n" +
       "Vai ser uma alegria ter " + you + " com a gente!\nGabriela e Junior";
   }
@@ -175,13 +175,14 @@
       tr.append(el("td", "adm-name", c.nome), el("td", "", c.lado || "—"), el("td", "gj-num", masked(c.telefone)),
         el("td", "gj-num", c.pessoas.filter(function (p) { return p.vai; }).length + " / " + c.pessoas.length));
       var tdS = el("td");
-      var badge = s === "pend" && c.convidado_em ? ["gj-badge--pending", "Convidado"] : BADGE[s];
+      var badge = s === "pend" && c.convidado_em ? ["gj-badge--invited", "Convidado"] : BADGE[s];
       tdS.append(el("span", "gj-badge " + badge[0], badge[1]));
       tr.append(tdS, el("td", "", c.restricao || "—"));
       var act = el("td", "adm-right");
       if (s === "pend" && c.telefone) {
         // abre o WhatsApp com o convite e marca como convidado (dá para mandar de novo)
-        var inv = el("a", "", "Convidar");
+        var inv = el("a", c.convidado_em ? "adm-sent" : "", c.convidado_em ? "✓ Reenviar convite" : "Convidar");
+        if (c.convidado_em) inv.title = "Convite enviado em " + new Date(c.convidado_em).toLocaleDateString("pt-BR");
         inv.href = wa(c, inviteText(c));
         inv.target = "_blank"; inv.rel = "noopener";
         inv.addEventListener("click", function () {
@@ -189,7 +190,7 @@
         });
         act.append(inv);
         var a = el("a", "", "Lembrar");
-        a.href = wa(c, "Oi! Ainda não recebemos sua confirmação para o casamento de Gabriela e Junior. Responde por aqui: " + link(c));
+        a.href = wa(c, "Oi! Ainda não recebemos sua confirmação para o casamento de Gabriela e Junior. Responde até 13 de fevereiro, por aqui: " + link(c));
         a.target = "_blank"; a.rel = "noopener";
         act.append(a);
       }
