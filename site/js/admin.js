@@ -42,9 +42,9 @@
   // "Ana, Bia e Caio"
   function names(list) { return list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " e " + list[list.length - 1]; }
   function inviteText(c) {
-    var people = c.pessoas.map(function (p) { return p.nome; });
+    var people = c.pessoas.map(function (p) { return "*" + p.nome + "*"; }); // *negrito* no WhatsApp
     var you = people.length > 1 ? "vocês" : "você";
-    return "Oi, " + (names(people) || c.nome) + "! 💚\n\n" +
+    return "Oi, " + (names(people) || "*" + c.nome + "*") + "!\n\n" +
       "Com muita alegria, convidamos " + you + " para o nosso casamento: sábado, 13 de março de 2027, às 16h, na Casa Baluarte, em Salvador.\n\n" +
       "No site estão todos os detalhes e a confirmação de presença, até 1º de março:\n" +
       location.origin + "/?c=" + c.token + "\n\n" +
@@ -188,12 +188,10 @@
           api("POST", "/api/admin/convites/" + c.id + "/convidado").then(setInvites, convError);
         });
         act.append(inv);
-        if (c.convidado_em) {
-          var a = el("a", "", "Lembrar");
-          a.href = wa(c, "Oi! Ainda não recebemos sua confirmação para o casamento de Gabriela e Junior. Responde por aqui: " + link(c));
-          a.target = "_blank"; a.rel = "noopener";
-          act.append(a);
-        }
+        var a = el("a", "", "Lembrar");
+        a.href = wa(c, "Oi! Ainda não recebemos sua confirmação para o casamento de Gabriela e Junior. Responde por aqui: " + link(c));
+        a.target = "_blank"; a.rel = "noopener";
+        act.append(a);
       }
       var b = el("button", "gj-link-btn", "Detalhes");
       b.type = "button";
