@@ -265,6 +265,25 @@
     $("[data-form-erro]", form).textContent = "";
     $("[data-delete]", form).hidden = !c;
     $("[data-csv-hint]", form).hidden = !!c;
+    // resposta de cada pessoa, editável pelo painel
+    $("[data-answers]", form).hidden = !c;
+    var rows = $("[data-answer-rows]", form);
+    rows.textContent = "";
+    (c ? c.pessoas : []).forEach(function (p) {
+      var row = el("div", "answer-row");
+      var label = el("label", "", p.nome);
+      var sel = el("select", "gj-select");
+      label.htmlFor = sel.id = "r-" + p.id;
+      sel.dataset.id = p.id;
+      [["", "Sem resposta"], ["sim", "Vai"], ["nao", "Não vai"]].forEach(function (o) {
+        var opt = el("option", "", o[1]);
+        opt.value = o[0];
+        sel.append(opt);
+      });
+      sel.value = p.vai === null ? "" : (p.vai ? "sim" : "nao");
+      row.append(label, sel);
+      rows.append(row);
+    });
     openDrawer(c ? "Editar convite" : "Novo convite", "form");
     form.nome.focus();
   }
@@ -278,9 +297,10 @@
     var pessoas = form.pessoas.value.split("\n").map(function (n) { return n.trim(); }).filter(Boolean).map(function (n) {
       var i = old.findIndex(function (p) { return p.nome === n; });
       var id = i >= 0 ? old.splice(i, 1)[0].id : 0;
-      return { id: id, nome: n };
+      var sel = id && $("select[data-id='" + id + "']", form);
+      return { id: id, nome: n, vai: sel && sel.value ? sel.value === "sim" : null };
     });
-    var body = { nome: form.nome.value, lado: form.lado.value, telefone: form.telefone.value, pessoas: pessoas };
+    var body = { nome: form.nome.value, lado: form.lado.value, telefone: form.telefone.value, pessoas: pessoas, respostas: !!current };
     var btn = $("button[type=submit]", form);
     btn.disabled = true;
     api(current ? "PUT" : "POST", "/api/admin/convites" + (current ? "/" + current.id : ""), body)

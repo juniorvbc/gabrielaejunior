@@ -77,13 +77,18 @@ func (a *app) adminConvites(w http.ResponseWriter, r *http.Request) {
 }
 
 type conviteInput struct {
-	Nome     string `json:"nome"`
-	Lado     string `json:"lado"`
-	Telefone string `json:"telefone"`
-	Pessoas  []struct {
-		ID   int64  `json:"id"` // 0 = pessoa nova
-		Nome string `json:"nome"`
-	} `json:"pessoas"`
+	Nome     string               `json:"nome"`
+	Lado     string               `json:"lado"`
+	Telefone string               `json:"telefone"`
+	Pessoas  []conviteInputPessoa `json:"pessoas"`
+	// Respostas: o painel editou a resposta de cada pessoa (vai). Sem ela (CSV), as respostas ficam como estão.
+	Respostas bool `json:"respostas"`
+}
+
+type conviteInputPessoa struct {
+	ID   int64  `json:"id"` // 0 = pessoa nova
+	Nome string `json:"nome"`
+	Vai  *bool  `json:"vai"` // null = sem resposta
 }
 
 func (in *conviteInput) clean() error {
@@ -134,13 +139,22 @@ func saveConvite(ctx context.Context, tx pgx.Tx, id int64, in conviteInput) erro
 	for i, p := range in.Pessoas {
 		var err error
 		if p.ID == 0 {
-			_, err = tx.Exec(ctx, `insert into pessoa (convite_id, nome, nome_busca, ordem) values ($1, $2, $3, $4)`, id, p.Nome, normalize(p.Nome), i)
+			_, err = tx.Exec(ctx, `insert into pessoa (convite_id, nome, nome_busca, ordem, vai) values ($1, $2, $3, $4, $5)`,
+				id, p.Nome, normalize(p.Nome), i, p.Vai)
 		} else {
-			_, err = tx.Exec(ctx, `update pessoa set nome = $1, nome_busca = $2, ordem = $3 where id = $4 and convite_id = $5`, p.Nome, normalize(p.Nome), i, p.ID, id)
+			_, err = tx.Exec(ctx, `update pessoa set nome = $1, nome_busca = $2, ordem = $3, vai = case when $6 then $7 else vai end
+				where id = $4 and convite_id = $5`, p.Nome, normalize(p.Nome), i, p.ID, id, in.Respostas, p.Vai)
 		}
 		if err != nil {
 			return err
 		}
+	}
+	if in.Respostas {
+		// respondido = alguém tem resposta; mantém a data da resposta original
+		_, err := tx.Exec(ctx, `update convite set respondido_em = case
+			when exists (select 1 from pessoa where convite_id = $1 and vai is not null) then coalesce(respondido_em, now())
+			end where id = $1`, id)
+		return err
 	}
 	return nil
 }
@@ -246,10 +260,7 @@ func (a *app) adminImportarCSV(w http.ResponseWriter, r *http.Request) {
 		}
 		in := conviteInput{Nome: rec[0], Lado: rec[1], Telefone: rec[2]}
 		for _, n := range strings.Split(rec[3], "|") {
-			in.Pessoas = append(in.Pessoas, struct {
-				ID   int64  `json:"id"`
-				Nome string `json:"nome"`
-			}{Nome: n})
+			in.Pessoas = append(in.Pessoas, conviteInputPessoa{Nome: n})
 		}
 		if in.clean() != nil {
 			if strings.TrimSpace(strings.Join(rec, "")) == "" {
