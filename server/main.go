@@ -116,6 +116,7 @@ func (a *app) routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/admin/convites", a.admin(a.adminSalvarConvite))
 	mux.HandleFunc("PUT /api/admin/convites/{id}", a.admin(a.adminSalvarConvite))
 	mux.HandleFunc("DELETE /api/admin/convites/{id}", a.admin(a.adminApagarConvite))
+	mux.HandleFunc("POST /api/admin/convites/{id}/convidado", a.admin(a.adminConvidado))
 	mux.HandleFunc("GET /api/admin/convites.csv", a.admin(a.adminExportarCSV))
 	mux.HandleFunc("POST /api/admin/convites.csv", a.admin(a.adminImportarCSV))
 	mux.HandleFunc("GET /api/admin/presentes", a.admin(a.adminPresentes))

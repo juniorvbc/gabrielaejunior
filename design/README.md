@@ -96,7 +96,7 @@ Com `prefers-reduced-motion`: pula direto para o resultado. **Recomendado:** lem
 ## 6. Admin (`/admin`)
 - Login sem senha (link mágico por e-mail), só Gabriela e Junior.
 - Aba **Convidados**: cartões (confirmados de N pessoas, aguardando, não vão, convites com restrição), barra "respostas recebidas", busca, filtros (Todos/Confirmados/Pendentes/Não vão),
-  tabela (convite, lado, WhatsApp mascarado, pessoas confirmadas/total, status CONFIRMADO/PARCIAL/PENDENTE/NÃO VAI, restrição, ações: "Lembrar" via WhatsApp para pendentes, "Detalhes"),
+  tabela (convite, lado, WhatsApp mascarado, pessoas confirmadas/total, status CONFIRMADO/PARCIAL/PENDENTE/CONVIDADO/NÃO VAI, restrição, ações: "Convidar" via WhatsApp para pendentes (link `/?c=<token>`: a home guarda o token e a confirmação abre com o nome do convite preenchido; marca CONVIDADO e pode ser reenviado), "Lembrar" depois de convidado, "Detalhes"),
   painel lateral de detalhes (pessoas e status, restrição, recado, editar, copiar link do convite), "Novo convite" (nome, pessoas uma por linha, WhatsApp, lado), importar/exportar CSV.
 - Aba **Presentes**: total arrecadado, nº de presentes, "a conferir no extrato"; tabela (data, de, presente, valor, recado, botão "Marcar conferido").
 

@@ -32,6 +32,7 @@ create table if not exists presente (
   ordem          int not null default 0
 );
 
+alter table convite add column if not exists convidado_em timestamptz;  -- última vez que o painel abriu o WhatsApp com o convite
 alter table presente add column if not exists descricao text not null default '';
 
 create table if not exists presente_recebido (

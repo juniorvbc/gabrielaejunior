@@ -6,6 +6,13 @@
 (function () {
   "use strict";
 
+  // Convite enviado pelo WhatsApp (/?c=<token>): a confirmação já abre com o nome preenchido.
+  var invite = new URLSearchParams(location.search).get("c");
+  if (invite) {
+    try { localStorage.setItem("gj-convite-link", invite); } catch (e) {}
+    history.replaceState(null, "", location.pathname + location.hash); // o token não fica no histórico
+  }
+
   // Ao atualizar (F5), volta ao topo para a abertura tocar de novo.
   // Quem chega por um link com #âncora continua indo direto para a seção.
   var nav0 = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];

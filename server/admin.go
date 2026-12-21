@@ -28,18 +28,19 @@ type adminConvite struct {
 	Restricao    string        `json:"restricao"`
 	Recado       string        `json:"recado"`
 	RespondidoEm *time.Time    `json:"respondido_em"`
+	ConvidadoEm  *time.Time    `json:"convidado_em"`
 	Pessoas      []adminPessoa `json:"pessoas"`
 }
 
 func (a *app) listConvites(ctx context.Context) ([]*adminConvite, error) {
 	rows, err := a.db.Query(ctx,
-		`select id, nome, lado, telefone, token, restricao, recado, respondido_em from convite order by nome`)
+		`select id, nome, lado, telefone, token, restricao, recado, respondido_em, convidado_em from convite order by nome`)
 	if err != nil {
 		return nil, err
 	}
 	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (*adminConvite, error) {
 		c := &adminConvite{Pessoas: []adminPessoa{}}
-		return c, row.Scan(&c.ID, &c.Nome, &c.Lado, &c.Telefone, &c.Token, &c.Restricao, &c.Recado, &c.RespondidoEm)
+		return c, row.Scan(&c.ID, &c.Nome, &c.Lado, &c.Telefone, &c.Token, &c.Restricao, &c.Recado, &c.RespondidoEm, &c.ConvidadoEm)
 	})
 	if err != nil {
 		return nil, err
@@ -164,6 +165,15 @@ func (a *app) adminSalvarConvite(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
+		serverError(w, err)
+		return
+	}
+	a.adminConvites(w, r)
+}
+
+// adminConvidado marca que o convite foi enviado pelo WhatsApp (pode ser enviado de novo).
+func (a *app) adminConvidado(w http.ResponseWriter, r *http.Request) {
+	if _, err := a.db.Exec(r.Context(), `update convite set convidado_em = now() where id = $1`, r.PathValue("id")); err != nil {
 		serverError(w, err)
 		return
 	}

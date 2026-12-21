@@ -75,6 +75,8 @@
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var REMEMBER = "gj-convite";
+  var LINKED = "gj-convite-link"; // token do link /?c=… aberto na página inicial
+  var suggested = null;
 
   var titleBox = $("#titulo"), stage = $("#palco"), search = $("#busca"), envWrap = $(".env-wrap", search);
   var formBusca = $("#form-busca"), q = $("#q"), qErr = $("#q-erro");
@@ -96,6 +98,11 @@
   formBusca.addEventListener("submit", function (e) {
     e.preventDefault();
     var value = q.value.trim();
+    if (suggested && value === suggested.name) { // nome vindo do link do convite: abre direto pelo token
+      try { localStorage.setItem(REMEMBER, suggested.token); } catch (err) {}
+      openInvite(suggested, !reduce);
+      return;
+    }
     if (value.length < 3) { searchError("Digite pelo menos 3 letras."); q.focus(); return; }
     setBusy(true);
     searchError("");
@@ -133,6 +140,7 @@
   // ── Envelope → folha ──────────────────────────────────────────────────
   function openInvite(inv, animate) {
     invite = inv;
+    try { localStorage.removeItem(LINKED); } catch (e) {} // aberto: nas próximas visitas entra direto o o convite lembrado
     editing = false;
     var render = function () { if (inv.answeredAt) showStatus(false); else showForm(); };
 
@@ -632,8 +640,18 @@
   // ── Link do convite (?c=token) ou visita seguinte ─────────────────────
   // Pelo link: abre com o envelope na primeira vez. Depois: direto, sem repetir.
   var fromLink = new URLSearchParams(location.search).get("c");
-  var remembered = null;
-  try { remembered = localStorage.getItem(REMEMBER); } catch (e) {}
+  var remembered = null, linked = null;
+  try { remembered = localStorage.getItem(REMEMBER); linked = localStorage.getItem(LINKED); } catch (e) {}
+  if (linked && !fromLink && !direct) {
+    // veio da página inicial pelo link do convite: busca com o nome já preenchido (editável)
+    remembered = null;
+    api.load(linked).then(function (inv) {
+      suggested = inv;
+      if (!q.value) q.value = inv.name;
+    }, function () {
+      try { localStorage.removeItem(LINKED); } catch (e) {}
+    });
+  }
   var token = fromLink || remembered;
   if (direct) {
     // lista aberta: o convite salvo neste aparelho (se houver) só preenche o nome e liga o presente a ele

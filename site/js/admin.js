@@ -39,6 +39,21 @@
     return "(" + d.slice(0, 2) + ") " + d.charAt(2) + "••••-••" + d.slice(-2);
   }
   var link = function (c) { return location.origin + "/confirmar/?c=" + c.token; };
+  // "Ana, Bia e Caio"
+  function names(list) { return list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " e " + list[list.length - 1]; }
+  function inviteText(c) {
+    var people = c.pessoas.map(function (p) { return p.nome; });
+    var you = people.length > 1 ? "vocês" : "você";
+    return "Oi, " + (names(people) || c.nome) + "! 💚\n\n" +
+      "Com muita alegria, convidamos " + you + " para o nosso casamento: sábado, 13 de março de 2027, às 16h, na Casa Baluarte, em Salvador.\n\n" +
+      "No site estão todos os detalhes e a confirmação de presença, até 1º de março:\n" +
+      location.origin + "/?c=" + c.token + "\n\n" +
+      "Vai ser uma alegria ter " + you + " com a gente!\nGabriela e Junior";
+  }
+  var wa = function (c, text) {
+    var to = local(c.telefone).length <= 11 ? "55" + local(c.telefone) : c.telefone;
+    return "https://wa.me/" + to + "?text=" + encodeURIComponent(text);
+  };
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -160,16 +175,25 @@
       tr.append(el("td", "adm-name", c.nome), el("td", "", c.lado || "—"), el("td", "gj-num", masked(c.telefone)),
         el("td", "gj-num", c.pessoas.filter(function (p) { return p.vai; }).length + " / " + c.pessoas.length));
       var tdS = el("td");
-      tdS.append(el("span", "gj-badge " + BADGE[s][0], BADGE[s][1]));
+      var badge = s === "pend" && c.convidado_em ? ["gj-badge--pending", "Convidado"] : BADGE[s];
+      tdS.append(el("span", "gj-badge " + badge[0], badge[1]));
       tr.append(tdS, el("td", "", c.restricao || "—"));
       var act = el("td", "adm-right");
       if (s === "pend" && c.telefone) {
-        var a = el("a", "", "Lembrar");
-        var to = local(c.telefone).length <= 11 ? "55" + local(c.telefone) : c.telefone;
-        a.href = "https://wa.me/" + to + "?text=" + encodeURIComponent(
-          "Oi! Ainda não recebemos sua confirmação para o casamento de Gabriela e Junior. Responde por aqui: " + link(c));
-        a.target = "_blank"; a.rel = "noopener";
-        act.append(a);
+        // abre o WhatsApp com o convite e marca como convidado (dá para mandar de novo)
+        var inv = el("a", "", "Convidar");
+        inv.href = wa(c, inviteText(c));
+        inv.target = "_blank"; inv.rel = "noopener";
+        inv.addEventListener("click", function () {
+          api("POST", "/api/admin/convites/" + c.id + "/convidado").then(setInvites, convError);
+        });
+        act.append(inv);
+        if (c.convidado_em) {
+          var a = el("a", "", "Lembrar");
+          a.href = wa(c, "Oi! Ainda não recebemos sua confirmação para o casamento de Gabriela e Junior. Responde por aqui: " + link(c));
+          a.target = "_blank"; a.rel = "noopener";
+          act.append(a);
+        }
       }
       var b = el("button", "gj-link-btn", "Detalhes");
       b.type = "button";
